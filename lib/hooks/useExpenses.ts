@@ -8,6 +8,7 @@ import { supabase } from '../supabase/client';
 import { useAuth } from '../context/AuthContext';
 import type { Database } from '../supabase/types';
 import { getNextPaydayAfter, toDateKey } from '../utils/salaryCycle';
+import { deleteReceiptFile } from '../utils/receiptStorage';
 
 export interface UseExpensesReturn {
     expenses: Expense[];
@@ -57,6 +58,7 @@ export function useExpenses(): UseExpensesReturn {
                         ? parseFloat(expense.original_amount.toString())
                         : null,
                 originalCurrency: expense.original_currency || null,
+                receiptPath: expense.receipt_path || null,
                 createdAt: expense.created_at,
                 updatedAt: expense.updated_at,
                 isRecurring: /(?:^|\s)\(recurring\)|recurring transaction/i.test(expense.description || ''),
@@ -134,6 +136,7 @@ export function useExpenses(): UseExpensesReturn {
                         date: data.date,
                         original_amount: hasOriginal ? Math.round(data.originalAmount! * 100) / 100 : null,
                         original_currency: hasOriginal ? normalizedOriginalCurrency : null,
+                        receipt_path: data.receiptPath || null,
                     } as any)
                     .select()
                     .single();
@@ -154,6 +157,7 @@ export function useExpenses(): UseExpensesReturn {
                             ? parseFloat(newExpense.original_amount.toString())
                             : null,
                     originalCurrency: newExpense.original_currency || null,
+                    receiptPath: newExpense.receipt_path || null,
                     createdAt: newExpense.created_at || new Date().toISOString(),
                     updatedAt: newExpense.updated_at || new Date().toISOString(),
                     isRecurring: /(?:^|\s)\(recurring\)|recurring transaction/i.test(newExpense.description || ''),
@@ -188,6 +192,10 @@ export function useExpenses(): UseExpensesReturn {
                 data.originalAmount > 0 &&
                 normalizedOriginalCurrency !== null;
 
+            const existing = expenses.find((e) => e.id === id);
+            const nextReceiptPath =
+                data.receiptPath !== undefined ? (data.receiptPath || null) : (existing?.receiptPath ?? null);
+
             try {
                 const { error } = await (supabase
                     .from('expenses') as any)
@@ -201,6 +209,7 @@ export function useExpenses(): UseExpensesReturn {
                         date: data.date,
                         original_amount: hasOriginal ? Math.round(data.originalAmount! * 100) / 100 : null,
                         original_currency: hasOriginal ? normalizedOriginalCurrency : null,
+                        receipt_path: nextReceiptPath,
                     } as any)
                     .eq('id', id)
                     .eq('user_id', user.id);
@@ -221,6 +230,7 @@ export function useExpenses(): UseExpensesReturn {
                                 date: data.date,
                                 originalAmount: hasOriginal ? Math.round(data.originalAmount! * 100) / 100 : null,
                                 originalCurrency: hasOriginal ? normalizedOriginalCurrency : null,
+                                receiptPath: nextReceiptPath,
                                 updatedAt: new Date().toISOString(),
                                 isRecurring: data.isRecurring,
                             }
@@ -233,7 +243,7 @@ export function useExpenses(): UseExpensesReturn {
                 console.error('Error updating expense:', err);
             }
         },
-        [user]
+        [user, expenses]
     );
 
     const addRecurringTransaction = useCallback(
@@ -301,6 +311,8 @@ export function useExpenses(): UseExpensesReturn {
                 return;
             }
 
+            const target = expenses.find((expense) => expense.id === id);
+
             try {
                 const { error } = await (supabase
                     .from('expenses') as any)
@@ -311,13 +323,16 @@ export function useExpenses(): UseExpensesReturn {
                 if (error) throw error;
 
                 setExpenses((prev) => prev.filter((expense) => expense.id !== id));
+                if (target?.receiptPath) {
+                    void deleteReceiptFile(target.receiptPath);
+                }
                 setError(null);
             } catch (err) {
                 setError('Failed to delete expense');
                 console.error('Error deleting expense:', err);
             }
         },
-        [user]
+        [user, expenses]
     );
 
     const getExpenseById = useCallback(

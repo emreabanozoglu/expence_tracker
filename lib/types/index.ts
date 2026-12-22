@@ -30,6 +30,7 @@ export interface Transaction {
   date: string; // ISO 8601 format
   originalAmount?: number | null;
   originalCurrency?: string | null;
+  receiptPath?: string | null;
   createdAt: string;
   updatedAt: string;
   isRecurring?: boolean;
@@ -60,6 +61,7 @@ export interface ExpenseFormData {
   date: string;
   originalAmount?: number | null;
   originalCurrency?: string | null;
+  receiptPath?: string | null;
   isRecurring: boolean;
   frequency: RecurrenceFrequency;
   isSalary?: boolean;

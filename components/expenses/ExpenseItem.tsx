@@ -7,7 +7,7 @@ import { Expense } from '@/lib/types';
 import { formatCurrency, formatDateDynamic, formatOriginalAmount } from '@/lib/utils/formatting';
 import { useSettingsContext } from '@/lib/context/SettingsContext';
 import { CATEGORY_COLORS, CATEGORY_ICONS } from '@/lib/constants';
-import { Edit2, Trash2 } from 'lucide-react';
+import { Edit2, Trash2, Paperclip } from 'lucide-react';
 import { DEFAULT_INCOME_CATEGORIES } from '@/lib/constants/defaultCategories';
 
 export interface ExpenseItemProps {
@@ -63,7 +63,16 @@ export default function ExpenseItem({ expense, onEdit, onDelete, onClick }: Expe
                 <div className="flex justify-between items-start gap-3 mb-0.5">
                     <div>
                         <h3 className="text-base font-bold text-base-content m-0 leading-tight">{expense.category}</h3>
-                        <p className="text-xs text-base-content/60 m-0 mt-0.5 font-medium">{formatDateDynamic(expense.date, settings.dateFormat)}</p>
+                        <p className="text-xs text-base-content/60 m-0 mt-0.5 font-medium flex items-center gap-1.5">
+                            <span>{formatDateDynamic(expense.date, settings.dateFormat)}</span>
+                            {expense.receiptPath && (
+                                <Paperclip
+                                    size={12}
+                                    className="text-base-content/50 shrink-0"
+                                    aria-label="Has bill attachment"
+                                />
+                            )}
+                        </p>
                     </div>
                     <div className={`text-base font-bold flex flex-wrap justify-end items-baseline gap-x-1 text-right ${isIncome ? 'text-success' : 'text-base-content'}`}>
                         <span className="whitespace-nowrap">

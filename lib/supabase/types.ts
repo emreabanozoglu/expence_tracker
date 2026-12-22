@@ -61,6 +61,7 @@ export type Database = {
                     id: string
                     original_amount: number | null
                     original_currency: string | null
+                    receipt_path: string | null
                     type: string
                     updated_at: string | null
                     user_id: string
@@ -74,6 +75,7 @@ export type Database = {
                     id?: string
                     original_amount?: number | null
                     original_currency?: string | null
+                    receipt_path?: string | null
                     type?: string
                     updated_at?: string | null
                     user_id: string
@@ -87,6 +89,7 @@ export type Database = {
                     id?: string
                     original_amount?: number | null
                     original_currency?: string | null
+                    receipt_path?: string | null
                     type?: string
                     updated_at?: string | null
                     user_id?: string

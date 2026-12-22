@@ -8,8 +8,10 @@ import Modal from '../ui/Modal';
 import Button from '../ui/Button';
 import ExpenseForm from './ExpenseForm';
 import { useSettingsContext } from '@/lib/context/SettingsContext';
+import { useAuth } from '@/lib/context/AuthContext';
 import { DEFAULT_INCOME_CATEGORIES } from '@/lib/constants/defaultCategories';
 import { prepareBillFile } from '@/lib/utils/imageCompression';
+import { uploadReceiptFile } from '@/lib/utils/receiptStorage';
 import { Category, ExpenseFormData, TransactionType } from '@/lib/types';
 import { formatCurrency, formatOriginalAmount } from '@/lib/utils/formatting';
 
@@ -37,6 +39,7 @@ export interface BillScannerModalProps {
 
 export default function BillScannerModal({ isOpen, onClose, onSubmit }: BillScannerModalProps) {
     const { settings } = useSettingsContext();
+    const { user } = useAuth();
     const [step, setStep] = useState<'upload' | 'analyzing' | 'review'>('upload');
     const [autoSave, setAutoSave] = useState(false);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -49,6 +52,7 @@ export default function BillScannerModal({ isOpen, onClose, onSubmit }: BillScan
     const fileInputRef = useRef<HTMLInputElement>(null);
     const cameraInputRef = useRef<HTMLInputElement>(null);
     const previewUrlRef = useRef<string | null>(null);
+    const preparedFileRef = useRef<File | null>(null);
 
     const expenseCategories = useMemo(
         () =>
@@ -89,6 +93,7 @@ export default function BillScannerModal({ isOpen, onClose, onSubmit }: BillScan
 
     const resetState = useCallback(() => {
         revokePreview();
+        preparedFileRef.current = null;
         setStep('upload');
         setScannedData(null);
         setError(null);
@@ -127,9 +132,21 @@ export default function BillScannerModal({ isOpen, onClose, onSubmit }: BillScan
         }
     };
 
+    const uploadPreparedReceipt = useCallback(async (): Promise<string | null> => {
+        if (!user || !preparedFileRef.current) return null;
+        try {
+            return await uploadReceiptFile(user.id, preparedFileRef.current);
+        } catch (err) {
+            console.error('Failed to upload receipt image:', err);
+            toast.error('Saved without receipt image — upload failed');
+            return null;
+        }
+    }, [user]);
+
     const handleFileSelected = useCallback(
         async (file: File) => {
             revokePreview();
+            preparedFileRef.current = null;
             setError(null);
             setStep('analyzing');
             setPreviewFileName(file.name || 'bill-screenshot');
@@ -144,6 +161,7 @@ export default function BillScannerModal({ isOpen, onClose, onSubmit }: BillScan
 
             try {
                 const preparedFile = await prepareBillFile(file);
+                preparedFileRef.current = preparedFile;
 
                 const body = new FormData();
                 body.append('file', preparedFile);
@@ -165,6 +183,7 @@ export default function BillScannerModal({ isOpen, onClose, onSubmit }: BillScan
                 const extracted = json.data as ScannedBillData;
 
                 if (autoSave && !extracted.conversionFailed) {
+                    const receiptPath = await uploadPreparedReceipt();
                     const expensePayload: ExpenseFormData = {
                         type: extracted.type,
                         amount: String(extracted.amount),
@@ -173,6 +192,7 @@ export default function BillScannerModal({ isOpen, onClose, onSubmit }: BillScan
                         date: new Date(extracted.date).toISOString(),
                         originalAmount: extracted.originalAmount ?? null,
                         originalCurrency: extracted.originalCurrency ?? null,
+                        receiptPath,
                         isRecurring: false,
                         frequency: 'monthly',
                     };
@@ -206,6 +226,7 @@ export default function BillScannerModal({ isOpen, onClose, onSubmit }: BillScan
             settings.currency,
             settings.currencySymbol,
             autoSave,
+            uploadPreparedReceipt,
             onSubmit,
             handleClose,
         ]
@@ -252,7 +273,11 @@ export default function BillScannerModal({ isOpen, onClose, onSubmit }: BillScan
     };
 
     const handleReviewSubmit = async (formData: ExpenseFormData) => {
-        await onSubmit(formData);
+        const receiptPath = await uploadPreparedReceipt();
+        await onSubmit({
+            ...formData,
+            receiptPath,
+        });
         toast.success('Transaction added from bill');
         handleClose();
     };

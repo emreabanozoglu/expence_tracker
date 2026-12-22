@@ -32,7 +32,7 @@ export interface ExpenseFormProps {
         paydayDayOfMonth?: number;
     };
     showRecurringToggle?: boolean;
-    onSubmit: (data: ExpenseFormData) => void;
+    onSubmit: (data: ExpenseFormData) => void | Promise<void>;
     onCancel: () => void;
 }
 
@@ -62,6 +62,7 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
         date: expense?.date.split('T')[0] || initialValues?.date?.split('T')[0] || new Date().toISOString().split('T')[0],
         originalAmount: expense?.originalAmount ?? initialValues?.originalAmount ?? null,
         originalCurrency: expense?.originalCurrency ?? initialValues?.originalCurrency ?? null,
+        receiptPath: expense?.receiptPath ?? initialValues?.receiptPath ?? null,
         isRecurring: initialRecurringState?.isRecurring ?? initialValues?.isRecurring ?? false,
         frequency: initialRecurringState?.frequency ?? initialValues?.frequency ?? 'monthly',
         isSalary: initialPaydayState?.isSalary ?? initialValues?.isSalary ?? false,
@@ -170,7 +171,7 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         if (!validate()) {
@@ -186,6 +187,7 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
             date: new Date(formData.date).toISOString(),
             originalAmount: formData.originalAmount ?? null,
             originalCurrency: formData.originalAmount != null ? formData.originalCurrency ?? null : null,
+            receiptPath: formData.receiptPath ?? null,
             isSalary: formData.isSalary ?? false,
             paydayRule: formData.isSalary ? rule : undefined,
             paydayDayOfMonth:
@@ -194,8 +196,11 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                     : undefined,
         };
 
-        onSubmit(submitData);
-        setIsSubmitting(false);
+        try {
+            await onSubmit(submitData);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
