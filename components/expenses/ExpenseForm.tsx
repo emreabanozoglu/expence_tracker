@@ -4,7 +4,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { Expense, ExpenseFormData, Category, TransactionType, RecurrenceFrequency, PaydayRule } from '@/lib/types';
-import { parseAmount } from '@/lib/utils/formatting';
+import { formatOriginalAmount, parseAmount } from '@/lib/utils/formatting';
 import {
     DEFAULT_PAYDAY_CONFIG,
     PAYDAY_RULE_LABELS,
@@ -60,6 +60,8 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
         category: expense?.category || initialValues?.category || (getCategories(initialType)[0]?.name as Category) || 'Food',
         description: expense?.description || initialValues?.description || '',
         date: expense?.date.split('T')[0] || initialValues?.date?.split('T')[0] || new Date().toISOString().split('T')[0],
+        originalAmount: expense?.originalAmount ?? initialValues?.originalAmount ?? null,
+        originalCurrency: expense?.originalCurrency ?? initialValues?.originalCurrency ?? null,
         isRecurring: initialRecurringState?.isRecurring ?? initialValues?.isRecurring ?? false,
         frequency: initialRecurringState?.frequency ?? initialValues?.frequency ?? 'monthly',
         isSalary: initialPaydayState?.isSalary ?? initialValues?.isSalary ?? false,
@@ -182,6 +184,8 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
         const submitData: ExpenseFormData = {
             ...formData,
             date: new Date(formData.date).toISOString(),
+            originalAmount: formData.originalAmount ?? null,
+            originalCurrency: formData.originalAmount != null ? formData.originalCurrency ?? null : null,
             isSalary: formData.isSalary ?? false,
             paydayRule: formData.isSalary ? rule : undefined,
             paydayDayOfMonth:
@@ -244,6 +248,30 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                     autoFocus
                     data-testid="expense-amount"
                 />
+
+                {formData.originalAmount != null && formData.originalCurrency && (
+                    <div className="col-span-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-base-200/60 border border-base-300 text-xs text-base-content/70">
+                        <span>
+                            Original bill:{' '}
+                            <strong className="text-base-content">
+                                {formatOriginalAmount(formData.originalAmount)} {formData.originalCurrency}
+                            </strong>
+                        </span>
+                        <button
+                            type="button"
+                            className="btn btn-ghost btn-xs text-base-content/60 hover:text-error"
+                            onClick={() =>
+                                setFormData(prev => ({
+                                    ...prev,
+                                    originalAmount: null,
+                                    originalCurrency: null,
+                                }))
+                            }
+                        >
+                            Clear
+                        </button>
+                    </div>
+                )}
 
                 <div className="form-control w-full">
                     <label htmlFor="category" className="label label-text font-semibold">

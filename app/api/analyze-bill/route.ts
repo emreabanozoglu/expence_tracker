@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createClient } from '@/lib/supabase/server';
+import { convertCurrency } from '@/lib/utils/exchangeRate';
 
 const ALLOWED_MIME_TYPES = new Set([
     'image/jpeg',
@@ -161,13 +162,13 @@ export async function POST(request: NextRequest) {
             `Allowed expense categories: ${expenseCategories.join(', ')}.`,
             `Allowed income categories: ${incomeCategories.join(', ')}.`,
             'Rules:',
-            '- Extract the final total amount paid/billed as a positive decimal number (no currency symbols or thousands separators).',
+            '- Extract the exact original final total amount shown on the bill as a positive decimal number (no currency symbols or thousands separators). Do NOT convert currencies yourself.',
             '- Set type to "expense" for bills, receipts, invoices, and outgoing charges. Set type to "income" only if it is clearly a salary, refund, or incoming transfer.',
             '- Pick category strictly from the allowed list matching the chosen type.',
             '- Write a concise description (merchant/provider + brief item or bill summary, max 150 chars, in the language of the bill or English).',
             `- Extract date in YYYY-MM-DD format using the transaction or invoice date. If missing, unreadable, or later than ${today}, use ${today}.`,
-            '- Set detectedCurrency to the 3-letter ISO currency code shown on the bill (e.g. USD, EUR, GBP, TRY), or an empty string if unclear.',
-            `- Set notes to a brief warning if the bill currency differs from ${currency}, or if anything was unclear or estimated; otherwise return an empty string.`,
+            `- Set detectedCurrency to the 3-letter ISO currency code shown on the bill (e.g. USD, EUR, GBP, SEK, DKK, NOK, TRY). When the receipt only writes "kr", distinguish carefully between SEK, DKK, and NOK using language, merchant/brand (e.g. ICA, Systembolaget, Coop.se -> SEK; Netto, Rema 1000, Føtex, Bilka -> DKK), address, postal code, and VAT/tax labels (Moms/Org.nr -> SEK/NOK, CVR -> DKK). Only default to ${currency} if there are zero country clues.`,
+            '- Set notes to a brief warning only if something on the bill was unclear or estimated; otherwise return an empty string. Do NOT warn about currency differences because the server converts currencies automatically.',
         ].join('\n');
 
         const ai = new GoogleGenAI({ apiKey });
@@ -251,9 +252,9 @@ export async function POST(request: NextRequest) {
         }
 
         const type: 'expense' | 'income' = parsed.type === 'income' ? 'income' : 'expense';
-        const amount = Math.round(Number(parsed.amount) * 100) / 100;
+        const rawAmount = Math.round(Number(parsed.amount) * 100) / 100;
 
-        if (!Number.isFinite(amount) || amount <= 0) {
+        if (!Number.isFinite(rawAmount) || rawAmount <= 0) {
             return NextResponse.json(
                 {
                     error: 'Could not extract a valid amount from this bill. Please try a clearer image.',
@@ -279,19 +280,36 @@ export async function POST(request: NextRequest) {
                 : '';
 
         let notes = typeof parsed.notes === 'string' ? parsed.notes.trim() : '';
-        if (
-            detectedCurrency &&
-            detectedCurrency !== currency &&
-            !notes.toUpperCase().includes(detectedCurrency)
-        ) {
-            const mismatchNote = `Detected currency (${detectedCurrency}) differs from your app currency (${currency}). Please verify the amount.`;
-            notes = notes ? `${notes} ${mismatchNote}` : mismatchNote;
+        let amount = rawAmount;
+        let originalAmount: number | null = null;
+        let originalCurrency: string | null = null;
+        let exchangeRate: number | null = null;
+        let conversionFailed = false;
+
+        if (detectedCurrency && /^[A-Z]{3}$/.test(detectedCurrency) && detectedCurrency !== currency) {
+            const conversion = await convertCurrency(rawAmount, detectedCurrency, currency, date);
+            if (conversion) {
+                amount = conversion.convertedAmount;
+                originalAmount = rawAmount;
+                originalCurrency = detectedCurrency;
+                exchangeRate = conversion.rate;
+            } else {
+                originalAmount = rawAmount;
+                originalCurrency = detectedCurrency;
+                conversionFailed = true;
+                const failNote = `Could not automatically convert ${rawAmount} ${detectedCurrency} to ${currency}. Please enter the converted ${currency} amount.`;
+                notes = notes ? `${notes} ${failNote}` : failNote;
+            }
         }
 
         return NextResponse.json({
             data: {
                 type,
                 amount,
+                originalAmount,
+                originalCurrency,
+                exchangeRate,
+                conversionFailed,
                 category,
                 description,
                 date,

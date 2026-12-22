@@ -11,12 +11,17 @@ import { useSettingsContext } from '@/lib/context/SettingsContext';
 import { DEFAULT_INCOME_CATEGORIES } from '@/lib/constants/defaultCategories';
 import { prepareBillFile } from '@/lib/utils/imageCompression';
 import { Category, ExpenseFormData, TransactionType } from '@/lib/types';
+import { formatCurrency, formatOriginalAmount } from '@/lib/utils/formatting';
 
 const AUTOSAVE_STORAGE_KEY = 'bibudget_scan_autosave';
 
 interface ScannedBillData {
     type: TransactionType;
     amount: number;
+    originalAmount: number | null;
+    originalCurrency: string | null;
+    exchangeRate: number | null;
+    conversionFailed: boolean;
     category: string;
     description: string;
     date: string;
@@ -158,26 +163,28 @@ export default function BillScannerModal({ isOpen, onClose, onSubmit }: BillScan
                 }
 
                 const extracted = json.data as ScannedBillData;
-                const appCurrency = (settings.currency || 'USD').toUpperCase();
-                const hasCurrencyMismatch =
-                    Boolean(extracted.detectedCurrency) &&
-                    extracted.detectedCurrency.toUpperCase() !== appCurrency;
 
-                if (autoSave && !hasCurrencyMismatch) {
+                if (autoSave && !extracted.conversionFailed) {
                     const expensePayload: ExpenseFormData = {
                         type: extracted.type,
                         amount: String(extracted.amount),
                         category: extracted.category as Category,
                         description: extracted.description,
                         date: new Date(extracted.date).toISOString(),
+                        originalAmount: extracted.originalAmount ?? null,
+                        originalCurrency: extracted.originalCurrency ?? null,
                         isRecurring: false,
                         frequency: 'monthly',
                     };
 
                     await onSubmit(expensePayload);
-                    const formattedAmount = `${settings.currencySymbol}${extracted.amount.toFixed(2)}`;
+                    const formattedAmount = formatCurrency(extracted.amount, settings.currencySymbol);
+                    const origPart =
+                        extracted.originalAmount != null && extracted.originalCurrency
+                            ? ` (${formatOriginalAmount(extracted.originalAmount)} ${extracted.originalCurrency})`
+                            : '';
                     const label = extracted.description ? ` — ${extracted.description}` : '';
-                    toast.success(`Added ${formattedAmount} (${extracted.category})${label}`);
+                    toast.success(`Added ${formattedAmount}${origPart} (${extracted.category})${label}`);
                     handleClose();
                     return;
                 }
@@ -347,7 +354,7 @@ export default function BillScannerModal({ isOpen, onClose, onSubmit }: BillScan
                                 Auto-save without review
                             </p>
                             <p className="text-xs text-base-content/60 mt-0.5 mb-0">
-                                Saves directly after scanning (always asks to review if currencies differ).
+                                Saves directly after scanning (pauses for review only if currency conversion fails).
                             </p>
                         </div>
                         <input
@@ -429,6 +436,26 @@ export default function BillScannerModal({ isOpen, onClose, onSubmit }: BillScan
                         </Button>
                     </div>
 
+                    {scannedData.originalAmount != null &&
+                        scannedData.originalCurrency &&
+                        !scannedData.conversionFailed && (
+                            <div className="alert alert-info text-sm py-2.5" role="status">
+                                <span>
+                                    Converted{' '}
+                                    <strong>
+                                        {formatOriginalAmount(scannedData.originalAmount)} {scannedData.originalCurrency}
+                                    </strong>{' '}
+                                    →{' '}
+                                    <strong>
+                                        {formatCurrency(scannedData.amount, settings.currencySymbol)}
+                                    </strong>
+                                    {scannedData.exchangeRate != null
+                                        ? ` (rate: ${scannedData.exchangeRate.toFixed(4)})`
+                                        : ''}
+                                </span>
+                            </div>
+                        )}
+
                     {scannedData.notes && (
                         <div className="alert alert-warning text-sm py-2.5" role="status">
                             <AlertTriangle size={16} className="shrink-0" />
@@ -444,6 +471,8 @@ export default function BillScannerModal({ isOpen, onClose, onSubmit }: BillScan
                             category: scannedData.category as Category,
                             description: scannedData.description,
                             date: scannedData.date,
+                            originalAmount: scannedData.originalAmount,
+                            originalCurrency: scannedData.originalCurrency,
                         }}
                         onSubmit={handleReviewSubmit}
                         onCancel={handleClose}

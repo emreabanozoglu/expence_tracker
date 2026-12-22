@@ -52,6 +52,11 @@ export function useExpenses(): UseExpensesReturn {
                 category: expense.category as any,
                 description: expense.description || '',
                 date: expense.date,
+                originalAmount:
+                    expense.original_amount != null
+                        ? parseFloat(expense.original_amount.toString())
+                        : null,
+                originalCurrency: expense.original_currency || null,
                 createdAt: expense.created_at,
                 updatedAt: expense.updated_at,
                 isRecurring: /(?:^|\s)\(recurring\)|recurring transaction/i.test(expense.description || ''),
@@ -105,6 +110,16 @@ export function useExpenses(): UseExpensesReturn {
                 return null;
             }
 
+            const normalizedOriginalCurrency =
+                data.originalCurrency && /^[A-Za-z]{3}$/.test(data.originalCurrency.trim())
+                    ? data.originalCurrency.trim().toUpperCase()
+                    : null;
+            const hasOriginal =
+                data.originalAmount != null &&
+                Number.isFinite(data.originalAmount) &&
+                data.originalAmount > 0 &&
+                normalizedOriginalCurrency !== null;
+
             try {
                 const { data: newExpenseData, error } = await (supabase
                     .from('expenses') as any)
@@ -117,6 +132,8 @@ export function useExpenses(): UseExpensesReturn {
                             ? `${data.description || ''} (Recurring)`.trim()
                             : (data.description || null),
                         date: data.date,
+                        original_amount: hasOriginal ? Math.round(data.originalAmount! * 100) / 100 : null,
+                        original_currency: hasOriginal ? normalizedOriginalCurrency : null,
                     } as any)
                     .select()
                     .single();
@@ -132,6 +149,11 @@ export function useExpenses(): UseExpensesReturn {
                     category: newExpense.category as any,
                     description: newExpense.description || '',
                     date: newExpense.date,
+                    originalAmount:
+                        newExpense.original_amount != null
+                            ? parseFloat(newExpense.original_amount.toString())
+                            : null,
+                    originalCurrency: newExpense.original_currency || null,
                     createdAt: newExpense.created_at || new Date().toISOString(),
                     updatedAt: newExpense.updated_at || new Date().toISOString(),
                     isRecurring: /(?:^|\s)\(recurring\)|recurring transaction/i.test(newExpense.description || ''),
@@ -156,6 +178,16 @@ export function useExpenses(): UseExpensesReturn {
                 return;
             }
 
+            const normalizedOriginalCurrency =
+                data.originalCurrency && /^[A-Za-z]{3}$/.test(data.originalCurrency.trim())
+                    ? data.originalCurrency.trim().toUpperCase()
+                    : null;
+            const hasOriginal =
+                data.originalAmount != null &&
+                Number.isFinite(data.originalAmount) &&
+                data.originalAmount > 0 &&
+                normalizedOriginalCurrency !== null;
+
             try {
                 const { error } = await (supabase
                     .from('expenses') as any)
@@ -167,6 +199,8 @@ export function useExpenses(): UseExpensesReturn {
                             ? `${data.description || ''} (Recurring)`.trim()
                             : (data.description || null),
                         date: data.date,
+                        original_amount: hasOriginal ? Math.round(data.originalAmount! * 100) / 100 : null,
+                        original_currency: hasOriginal ? normalizedOriginalCurrency : null,
                     } as any)
                     .eq('id', id)
                     .eq('user_id', user.id);
@@ -185,6 +219,8 @@ export function useExpenses(): UseExpensesReturn {
                                     ? `${data.description || ''} (Recurring)`.trim()
                                     : data.description,
                                 date: data.date,
+                                originalAmount: hasOriginal ? Math.round(data.originalAmount! * 100) / 100 : null,
+                                originalCurrency: hasOriginal ? normalizedOriginalCurrency : null,
                                 updatedAt: new Date().toISOString(),
                                 isRecurring: data.isRecurring,
                             }

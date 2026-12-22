@@ -10,7 +10,7 @@ export function exportToCSV(expenses: Expense[], dateFormat: string = 'MM/dd/yyy
     }
 
     // CSV headers
-    const headers = ['Date', 'Category', 'Description', 'Amount'];
+    const headers = ['Date', 'Category', 'Description', 'Amount', 'Original Amount', 'Original Currency'];
 
     // CSV rows
     const rows = expenses.map(expense => [
@@ -18,6 +18,8 @@ export function exportToCSV(expenses: Expense[], dateFormat: string = 'MM/dd/yyy
         expense.category,
         `"${expense.description.replace(/"/g, '""')}"`, // Escape quotes
         expense.amount.toFixed(2),
+        expense.originalAmount != null ? expense.originalAmount.toFixed(2) : '',
+        expense.originalCurrency || '',
     ]);
 
     // Combine headers and rows

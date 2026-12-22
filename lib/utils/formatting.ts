@@ -9,6 +9,19 @@ export function formatCurrency(amount: number, currencySymbol: string = '$'): st
 }
 
 /**
+ * Format an original foreign-currency amount cleanly (omitting ".00" for whole numbers).
+ */
+export function formatOriginalAmount(amount: number): string {
+    if (Math.abs(amount - Math.round(amount)) < 1e-9) {
+        return Math.round(amount).toLocaleString('en-US');
+    }
+    return amount.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+}
+
+/**
  * Format a date string to a readable format
  */
 export function formatDate(dateString: string): string {

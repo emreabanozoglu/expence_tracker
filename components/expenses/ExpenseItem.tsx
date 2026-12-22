@@ -4,7 +4,7 @@
 
 import React from 'react';
 import { Expense } from '@/lib/types';
-import { formatCurrency, formatDateDynamic } from '@/lib/utils/formatting';
+import { formatCurrency, formatDateDynamic, formatOriginalAmount } from '@/lib/utils/formatting';
 import { useSettingsContext } from '@/lib/context/SettingsContext';
 import { CATEGORY_COLORS, CATEGORY_ICONS } from '@/lib/constants';
 import { Edit2, Trash2 } from 'lucide-react';
@@ -65,8 +65,18 @@ export default function ExpenseItem({ expense, onEdit, onDelete, onClick }: Expe
                         <h3 className="text-base font-bold text-base-content m-0 leading-tight">{expense.category}</h3>
                         <p className="text-xs text-base-content/60 m-0 mt-0.5 font-medium">{formatDateDynamic(expense.date, settings.dateFormat)}</p>
                     </div>
-                    <div className={`text-base font-bold whitespace-nowrap ${isIncome ? 'text-success' : 'text-base-content'}`}>
-                        {isIncome ? '+' : '-'}{formatCurrency(expense.amount, settings.currencySymbol)}
+                    <div className={`text-base font-bold flex flex-wrap justify-end items-baseline gap-x-1 text-right ${isIncome ? 'text-success' : 'text-base-content'}`}>
+                        <span className="whitespace-nowrap">
+                            {isIncome ? '+' : '-'}{formatCurrency(expense.amount, settings.currencySymbol)}
+                        </span>
+                        {expense.originalAmount != null && expense.originalCurrency && (
+                            <span
+                                className="text-xs font-medium text-base-content/60 whitespace-nowrap"
+                                data-testid="expense-original-amount"
+                            >
+                                ({formatOriginalAmount(expense.originalAmount)} {expense.originalCurrency})
+                            </span>
+                        )}
                     </div>
                 </div>
 
