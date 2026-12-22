@@ -12,6 +12,8 @@ import {
     CheckCircle2,
     CreditCard,
     Receipt,
+    ArrowLeft,
+    ArrowRight,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
@@ -20,11 +22,12 @@ import Button from '../ui/Button';
 import ExpenseForm from './ExpenseForm';
 import { useSettingsContext } from '@/lib/context/SettingsContext';
 import { useAuth } from '@/lib/context/AuthContext';
+import { CATEGORY_COLORS, CATEGORY_ICONS } from '@/lib/constants';
 import { DEFAULT_INCOME_CATEGORIES } from '@/lib/constants/defaultCategories';
 import { prepareBillFile } from '@/lib/utils/imageCompression';
 import { uploadReceiptFile } from '@/lib/utils/receiptStorage';
 import { Category, Expense, ExpenseFormData, TransactionType } from '@/lib/types';
-import { formatCurrency, formatOriginalAmount } from '@/lib/utils/formatting';
+import { formatCurrency, formatDateDynamic, formatOriginalAmount } from '@/lib/utils/formatting';
 
 const AUTOSAVE_STORAGE_KEY = 'bibudget_scan_autosave';
 
@@ -136,7 +139,7 @@ export default function BillScannerModal({
     const { settings } = useSettingsContext();
     const { user } = useAuth();
     const [mode, setMode] = useState<'single' | 'statement'>('single');
-    const [step, setStep] = useState<'upload' | 'analyzing' | 'review'>('upload');
+    const [step, setStep] = useState<'upload' | 'analyzing' | 'review' | 'summary'>('upload');
     const [autoSave, setAutoSave] = useState(false);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [previewFileName, setPreviewFileName] = useState<string>('');
@@ -592,6 +595,96 @@ export default function BillScannerModal({
         return Math.abs(statementMeta.extractedOriginalTotal - statementMeta.statementTotal) <= 0.05;
     }, [statementMeta]);
 
+    const selectedSkippedCount = statementRows.length - selectedRows.length;
+    const selectedInstallmentCount = useMemo(
+        () => selectedRows.filter((row) => Boolean(row.installment)).length,
+        [selectedRows]
+    );
+    const selectedIncomeTotal = useMemo(
+        () =>
+            selectedRows
+                .filter((row) => row.type === 'income')
+                .reduce((sum, row) => sum + row.amount, 0),
+        [selectedRows]
+    );
+    const selectedOriginalTotalsByCurrency = useMemo(() => {
+        const totals = new Map<string, number>();
+        for (const row of selectedRows) {
+            if (row.type === 'expense' && row.originalAmount != null && row.originalCurrency) {
+                const curr = row.originalCurrency.toUpperCase();
+                totals.set(curr, Math.round(((totals.get(curr) || 0) + row.originalAmount) * 100) / 100);
+            }
+        }
+        return Array.from(totals.entries());
+    }, [selectedRows]);
+    const selectedDateSpan = useMemo(() => {
+        if (selectedRows.length === 0) return null;
+        const dates = selectedRows.map((row) => row.date).filter(Boolean).sort();
+        if (dates.length === 0) return null;
+        return { min: dates[0], max: dates[dates.length - 1] };
+    }, [selectedRows]);
+    const categorySummary = useMemo(() => {
+        const groups = new Map<
+            string,
+            {
+                category: string;
+                count: number;
+                total: number;
+                originalMap: Map<string, number>;
+            }
+        >();
+
+        for (const row of selectedRows) {
+            const key = row.category;
+            let entry = groups.get(key);
+            if (!entry) {
+                entry = {
+                    category: key,
+                    count: 0,
+                    total: 0,
+                    originalMap: new Map<string, number>(),
+                };
+                groups.set(key, entry);
+            }
+            entry.count += 1;
+            entry.total = Math.round((entry.total + row.amount) * 100) / 100;
+            if (row.originalAmount != null && row.originalCurrency) {
+                const curr = row.originalCurrency.toUpperCase();
+                entry.originalMap.set(
+                    curr,
+                    Math.round(((entry.originalMap.get(curr) || 0) + row.originalAmount) * 100) / 100
+                );
+            }
+        }
+
+        const grandTotal = Array.from(groups.values()).reduce((sum, g) => sum + g.total, 0);
+
+        return Array.from(groups.values())
+            .sort((a, b) => b.total - a.total)
+            .map((entry) => {
+                const catObj =
+                    settings.categories.find((c) => c.name === entry.category) ||
+                    DEFAULT_INCOME_CATEGORIES.find((c) => c.name === entry.category);
+                const color =
+                    catObj?.color ||
+                    CATEGORY_COLORS[entry.category as keyof typeof CATEGORY_COLORS] ||
+                    CATEGORY_COLORS.Other;
+                const icon =
+                    catObj?.icon ||
+                    CATEGORY_ICONS[entry.category as keyof typeof CATEGORY_ICONS] ||
+                    CATEGORY_ICONS.Other;
+                return {
+                    category: entry.category,
+                    count: entry.count,
+                    total: entry.total,
+                    originalTotals: Array.from(entry.originalMap.entries()),
+                    color,
+                    icon,
+                    percentage: grandTotal > 0 ? (entry.total / grandTotal) * 100 : 0,
+                };
+            });
+    }, [selectedRows, settings.categories]);
+
     const handleImportStatement = async () => {
         if (selectedRows.length === 0 || isImporting) return;
         setIsImporting(true);
@@ -635,20 +728,22 @@ export default function BillScannerModal({
             ? mode === 'statement'
                 ? 'Analyzing Statement...'
                 : 'Analyzing Bill...'
-            : step === 'review'
-              ? mode === 'statement'
-                  ? 'Review Statement Transactions'
-                  : 'Review Scanned Bill'
-              : mode === 'statement'
-                ? 'Import Card Statement'
-                : 'Scan Bill or Receipt';
+            : step === 'summary'
+              ? 'Import Summary'
+              : step === 'review'
+                ? mode === 'statement'
+                    ? 'Review Statement Transactions'
+                    : 'Review Scanned Bill'
+                : mode === 'statement'
+                  ? 'Import Card Statement'
+                  : 'Scan Bill or Receipt';
 
     return (
         <Modal
             isOpen={isOpen}
             onClose={handleClose}
             title={title}
-            size={mode === 'statement' && step === 'review' ? 'lg' : 'md'}
+            size={mode === 'statement' && (step === 'review' || step === 'summary') ? 'lg' : 'md'}
         >
             {step === 'upload' && (
                 <div className="flex flex-col gap-5">
@@ -1169,6 +1264,219 @@ export default function BillScannerModal({
                         <Button
                             type="button"
                             variant="primary"
+                            onClick={() => setStep('summary')}
+                            disabled={selectedRows.length === 0 || isImporting}
+                            className="w-full sm:w-auto"
+                            data-testid="statement-review-summary-button"
+                        >
+                            Review Summary
+                            <ArrowRight size={16} />
+                        </Button>
+                    </div>
+                </div>
+            )}
+
+            {step === 'summary' && mode === 'statement' && statementMeta && (
+                <div className="flex flex-col gap-4" data-testid="statement-summary-view">
+                    {/* Header */}
+                    <div className="flex items-center justify-between gap-3 px-1">
+                        <div>
+                            <p className="text-sm font-semibold text-base-content m-0">
+                                {statementMeta.cardName || previewFileName}
+                            </p>
+                            <p className="text-xs text-base-content/60 m-0">
+                                Ready to add these transactions to your dashboard
+                            </p>
+                        </div>
+                        {statementMatchesTotal === true && (
+                            <span className="badge badge-success gap-1 text-xs py-2.5">
+                                <CheckCircle2 size={12} />
+                                Matches total
+                            </span>
+                        )}
+                        {statementMatchesTotal === false && (
+                            <span className="badge badge-warning gap-1 text-xs py-2.5">
+                                <AlertTriangle size={12} />
+                                Total differs
+                            </span>
+                        )}
+                    </div>
+
+                    {/* KPI Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="p-4 rounded-xl bg-base-200/50 border border-base-200 flex flex-col gap-1">
+                            <span className="text-xs font-medium text-base-content/60 uppercase tracking-wide">
+                                Transactions
+                            </span>
+                            <span className="text-2xl font-bold text-base-content">
+                                {selectedRows.length}
+                            </span>
+                            <span className="text-xs text-base-content/60">
+                                {selectedSkippedCount > 0 ? `${selectedSkippedCount} skipped` : 'All selected'}
+                                {selectedInstallmentCount > 0 ? ` • ${selectedInstallmentCount} taksit` : ''}
+                            </span>
+                        </div>
+
+                        <div className="p-4 rounded-xl bg-base-200/50 border border-base-200 flex flex-col gap-1">
+                            <span className="text-xs font-medium text-base-content/60 uppercase tracking-wide">
+                                Total Spending
+                            </span>
+                            <span className="text-2xl font-bold text-base-content">
+                                {formatCurrency(selectedConvertedTotal, settings.currencySymbol)}
+                            </span>
+                            <span className="text-xs text-base-content/60">
+                                {selectedOriginalTotalsByCurrency.length > 0
+                                    ? selectedOriginalTotalsByCurrency
+                                          .map(([curr, amt]) => `${formatOriginalAmount(amt)} ${curr}`)
+                                          .join(' + ')
+                                    : settings.currency}
+                                {selectedIncomeTotal > 0
+                                    ? ` • +${formatCurrency(selectedIncomeTotal, settings.currencySymbol)} refund`
+                                    : ''}
+                            </span>
+                        </div>
+
+                        <div className="p-4 rounded-xl bg-base-200/50 border border-base-200 flex flex-col gap-1">
+                            <span className="text-xs font-medium text-base-content/60 uppercase tracking-wide">
+                                Date Range
+                            </span>
+                            <span className="text-sm font-bold text-base-content mt-1">
+                                {selectedDateSpan
+                                    ? selectedDateSpan.min === selectedDateSpan.max
+                                        ? formatDateDynamic(selectedDateSpan.min, settings.dateFormat)
+                                        : `${formatDateDynamic(selectedDateSpan.min, settings.dateFormat)} – ${formatDateDynamic(selectedDateSpan.max, settings.dateFormat)}`
+                                    : '-'}
+                            </span>
+                            <span className="text-xs text-base-content/60 mt-auto">
+                                {attachStatementFile ? 'Statement image attached' : 'No attachment'}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Checksum mismatch warning reminder */}
+                    {statementMatchesTotal === false && (
+                        <div className="alert alert-warning text-xs py-2.5" role="status">
+                            <AlertTriangle size={15} className="shrink-0" />
+                            <span>
+                                Extracted total ({formatOriginalAmount(statementMeta.extractedOriginalTotal)}{' '}
+                                {statementMeta.statementCurrency}) differs from printed statement total (
+                                {formatOriginalAmount(statementMeta.statementTotal)}{' '}
+                                {statementMeta.statementCurrency}).
+                            </span>
+                        </div>
+                    )}
+
+                    {/* Category Breakdown */}
+                    <div className="flex flex-col gap-2" data-testid="statement-summary-categories">
+                        <h4 className="text-xs font-bold uppercase tracking-wide text-base-content/60 m-0 px-1">
+                            Breakdown by Category
+                        </h4>
+                        <div className="flex flex-col gap-2 max-h-[30vh] overflow-y-auto pr-1">
+                            {categorySummary.map((cat) => (
+                                <div
+                                    key={cat.category}
+                                    className="relative overflow-hidden flex items-center gap-3 p-3 rounded-xl bg-base-100 border border-base-200"
+                                >
+                                    <div
+                                        className="absolute left-0 top-0 bottom-0 z-0 opacity-10 transition-[width] duration-300"
+                                        style={{
+                                            width: `${Math.max(4, cat.percentage)}%`,
+                                            backgroundColor: cat.color,
+                                        }}
+                                    />
+                                    <div
+                                        className="relative z-[1] w-9 h-9 rounded-lg flex items-center justify-center text-lg bg-base-200/80 shrink-0"
+                                        style={{ color: cat.color }}
+                                    >
+                                        {cat.icon}
+                                    </div>
+                                    <div className="relative z-[1] flex-1 min-w-0">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-sm font-semibold text-base-content truncate">
+                                                {cat.category}
+                                            </span>
+                                            <span className="text-sm font-bold text-base-content whitespace-nowrap">
+                                                {formatCurrency(cat.total, settings.currencySymbol)}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-2 text-xs text-base-content/60">
+                                            <span>
+                                                {cat.count} txn{cat.count === 1 ? '' : 's'} •{' '}
+                                                {cat.percentage.toFixed(1)}%
+                                            </span>
+                                            {cat.originalTotals.length > 0 && (
+                                                <span className="whitespace-nowrap">
+                                                    (
+                                                    {cat.originalTotals
+                                                        .map(
+                                                            ([curr, amt]) =>
+                                                                `${formatOriginalAmount(amt)} ${curr}`
+                                                        )
+                                                        .join(' + ')}
+                                                    )
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Expandable full item list */}
+                    <details className="rounded-xl bg-base-200/40 border border-base-200">
+                        <summary className="cursor-pointer px-4 py-2.5 text-xs font-semibold text-base-content/80 hover:text-base-content select-none">
+                            View all {selectedRows.length} transaction
+                            {selectedRows.length === 1 ? '' : 's'} to be imported
+                        </summary>
+                        <div className="max-h-48 overflow-y-auto px-3 pb-3 flex flex-col gap-1.5 border-t border-base-200 pt-2">
+                            {selectedRows.map((row) => (
+                                <div
+                                    key={row.id}
+                                    className="flex items-center justify-between gap-3 text-xs py-1 border-b border-base-200/70 last:border-none"
+                                >
+                                    <div className="min-w-0 flex-1">
+                                        <span className="font-medium text-base-content truncate block">
+                                            {row.description}
+                                        </span>
+                                        <span className="text-base-content/60">
+                                            {formatDateDynamic(row.date, settings.dateFormat)} •{' '}
+                                            {row.category}
+                                        </span>
+                                    </div>
+                                    <div className="text-right shrink-0">
+                                        <span className="font-semibold text-base-content block whitespace-nowrap">
+                                            {row.type === 'income' ? '+' : '-'}
+                                            {formatCurrency(row.amount, settings.currencySymbol)}
+                                        </span>
+                                        {row.originalAmount != null && row.originalCurrency && (
+                                            <span className="text-[11px] text-base-content/60 whitespace-nowrap">
+                                                ({formatOriginalAmount(row.originalAmount)}{' '}
+                                                {row.originalCurrency})
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </details>
+
+                    {/* Footer Actions */}
+                    <div className="flex justify-between gap-3 pt-3 border-t border-base-200 flex-col-reverse sm:flex-row">
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => setStep('review')}
+                            disabled={isImporting}
+                            className="w-full sm:w-auto"
+                            data-testid="statement-back-to-edit-button"
+                        >
+                            <ArrowLeft size={16} />
+                            Back to Edit
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="primary"
                             onClick={handleImportStatement}
                             disabled={selectedRows.length === 0 || isImporting}
                             className="w-full sm:w-auto"
@@ -1179,7 +1487,7 @@ export default function BillScannerModal({
                             )}
                             {isImporting
                                 ? 'Importing...'
-                                : `Import ${selectedRows.length} Transaction${selectedRows.length === 1 ? '' : 's'}`}
+                                : `Confirm & Import ${selectedRows.length} Transaction${selectedRows.length === 1 ? '' : 's'}`}
                         </Button>
                     </div>
                 </div>
