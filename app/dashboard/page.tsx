@@ -2,7 +2,7 @@
 
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Expense, ExpenseFormData, DateRangePreset } from '@/lib/types';
 import { useExpenses } from '@/lib/hooks/useExpenses';
 import { filterExpensesByDateRange } from '@/lib/utils/dateFilters';
@@ -15,7 +15,6 @@ import BillScannerModal from '@/components/expenses/BillScannerModal';
 import CategoryBreakdown from '@/components/dashboard/CategoryBreakdown';
 import FilterDrawer from '@/components/dashboard/FilterDrawer';
 import { RecurringFilterType } from '@/components/dashboard/RecurringFilter';
-import PaginationControls from '@/components/ui/PaginationControls';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import BottomNav from '@/components/ui/BottomNav';
@@ -26,6 +25,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useSettingsContext } from '@/lib/context/SettingsContext';
 import { usePaydayContext } from '@/lib/context/PaydayContext';
+
+const PAGE_SIZE = 15;
 
 export default function Home() {
   const { expenses, addExpense, addRecurringTransaction, updateExpense, deleteExpense, isLoading } = useExpenses();
@@ -59,9 +60,9 @@ export default function Home() {
     }
   }, []);
 
-  // Pagination State
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  // Infinite Scroll State
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   // 1. Filter by Date (Base for everything)
   const dateFilteredExpenses = useMemo(() => {
@@ -97,19 +98,35 @@ export default function Home() {
     return recurringFilteredExpenses.filter(t => t.category === selectedCategory);
   }, [recurringFilteredExpenses, selectedCategory, filterType]);
 
-  // 4. Pagination Logic
+  // 5. Infinite Scroll Logic
   const totalItems = categoryFilteredExpenses.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
+  const visibleExpenses = useMemo(() => {
+    return categoryFilteredExpenses.slice(0, visibleCount);
+  }, [categoryFilteredExpenses, visibleCount]);
+  const hasMore = visibleCount < totalItems;
 
-  const paginatedExpenses = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    return categoryFilteredExpenses.slice(startIndex, startIndex + itemsPerPage);
-  }, [categoryFilteredExpenses, currentPage, itemsPerPage]);
-
-  // Reset page when filters change
+  // Reset visible count when filters change
   useEffect(() => {
-    setCurrentPage(1);
+    setVisibleCount(PAGE_SIZE);
   }, [dateRange, filterType, recurringFilter, selectedCategory]);
+
+  // Load more items as the user scrolls near the bottom
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!hasMore || !sentinel) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, totalItems));
+        }
+      },
+      { rootMargin: '200px 0px' }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, visibleCount, totalItems]);
 
   // Reset category when main filters change
   useEffect(() => {
@@ -121,15 +138,6 @@ export default function Home() {
   };
 
   const clearCategoryFilter = () => setSelectedCategory(null);
-
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-  };
-
-  const handleItemsPerPageChange = (items: number) => {
-    setItemsPerPage(items);
-    setCurrentPage(1);
-  };
 
   const handleAddExpense = () => {
     setEditingExpense(undefined);
@@ -309,19 +317,30 @@ export default function Home() {
                     )}
                   </div>
                   <ExpenseList
-                    expenses={paginatedExpenses}
+                    expenses={visibleExpenses}
                     onEdit={handleEditExpense}
                     onDelete={deleteExpense}
                     onItemClick={handleViewExpense}
                   />
-                  <PaginationControls
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    itemsPerPage={itemsPerPage}
-                    totalItems={totalItems}
-                    onPageChange={handlePageChange}
-                    onItemsPerPageChange={handleItemsPerPageChange}
-                  />
+                  {hasMore ? (
+                    <div
+                      ref={loadMoreRef}
+                      className="flex flex-col items-center justify-center gap-2 py-4 text-sm text-base-content/60"
+                      data-testid="infinite-scroll-sentinel"
+                    >
+                      <span className="loading loading-spinner loading-sm text-primary"></span>
+                      <span>
+                        Showing {visibleExpenses.length} of {totalItems} transactions
+                      </span>
+                    </div>
+                  ) : totalItems > PAGE_SIZE ? (
+                    <p
+                      className="text-center text-xs text-base-content/50 py-3 m-0"
+                      data-testid="infinite-scroll-end"
+                    >
+                      Showing all {totalItems} transactions
+                    </p>
+                  ) : null}
                 </div>
               </>
             )}
