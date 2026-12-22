@@ -29,7 +29,7 @@ import { usePaydayContext } from '@/lib/context/PaydayContext';
 const PAGE_SIZE = 15;
 
 export default function Home() {
-  const { expenses, addExpense, addRecurringTransaction, updateExpense, deleteExpense, isLoading } = useExpenses();
+  const { expenses, addExpense, addExpensesBulk, addRecurringTransaction, updateExpense, deleteExpense, isLoading } = useExpenses();
   const { settings } = useSettingsContext();
   const { paydayConfig } = usePaydayContext();
 
@@ -361,6 +361,10 @@ export default function Home() {
           isOpen={isScanModalOpen}
           onClose={() => setIsScanModalOpen(false)}
           onSubmit={handleScanSubmit}
+          onSubmitBulk={async (items) => {
+            await addExpensesBulk(items);
+          }}
+          existingExpenses={expenses}
         />
 
         {/* Budget Goals Modal */}

@@ -13,6 +13,7 @@ import { deleteReceiptFile } from '../utils/receiptStorage';
 export interface UseExpensesReturn {
     expenses: Expense[];
     addExpense: (data: ExpenseFormData) => Promise<Expense | null>;
+    addExpensesBulk: (items: ExpenseFormData[]) => Promise<Expense[]>;
     addRecurringTransaction: (data: ExpenseFormData) => Promise<void>;
     updateExpense: (id: string, data: ExpenseFormData) => Promise<void>;
     deleteExpense: (id: string) => Promise<void>;
@@ -175,6 +176,87 @@ export function useExpenses(): UseExpensesReturn {
         [user]
     );
 
+    const addExpensesBulk = useCallback(
+        async (items: ExpenseFormData[]): Promise<Expense[]> => {
+            if (!user) {
+                setError('User not authenticated');
+                return [];
+            }
+
+            if (items.length === 0) return [];
+
+            try {
+                const rows = items.map((data) => {
+                    const normalizedOriginalCurrency =
+                        data.originalCurrency && /^[A-Za-z]{3}$/.test(data.originalCurrency.trim())
+                            ? data.originalCurrency.trim().toUpperCase()
+                            : null;
+                    const hasOriginal =
+                        data.originalAmount != null &&
+                        Number.isFinite(data.originalAmount) &&
+                        data.originalAmount > 0 &&
+                        normalizedOriginalCurrency !== null;
+
+                    return {
+                        user_id: user.id,
+                        type: data.type,
+                        amount: parseFloat(data.amount),
+                        category: data.category,
+                        description: data.isRecurring
+                            ? `${data.description || ''} (Recurring)`.trim()
+                            : (data.description || null),
+                        date: data.date,
+                        original_amount: hasOriginal ? Math.round(data.originalAmount! * 100) / 100 : null,
+                        original_currency: hasOriginal ? normalizedOriginalCurrency : null,
+                        receipt_path: data.receiptPath || null,
+                    };
+                });
+
+                const { data: insertedRows, error } = await (supabase
+                    .from('expenses') as any)
+                    .insert(rows as any)
+                    .select();
+
+                if (error) throw error;
+
+                const transformed: Expense[] = (insertedRows || []).map(
+                    (newExpense: Database['public']['Tables']['expenses']['Row']) => ({
+                        id: newExpense.id,
+                        type: newExpense.type as any,
+                        amount: parseFloat(newExpense.amount.toString()),
+                        category: newExpense.category as any,
+                        description: newExpense.description || '',
+                        date: newExpense.date,
+                        originalAmount:
+                            newExpense.original_amount != null
+                                ? parseFloat(newExpense.original_amount.toString())
+                                : null,
+                        originalCurrency: newExpense.original_currency || null,
+                        receiptPath: newExpense.receipt_path || null,
+                        createdAt: newExpense.created_at || new Date().toISOString(),
+                        updatedAt: newExpense.updated_at || new Date().toISOString(),
+                        isRecurring: /(?:^|\s)\(recurring\)|recurring transaction/i.test(
+                            newExpense.description || ''
+                        ),
+                    })
+                );
+
+                setExpenses((prev) =>
+                    [...transformed, ...prev].sort(
+                        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+                    )
+                );
+                setError(null);
+                return transformed;
+            } catch (err) {
+                setError('Failed to import expenses');
+                console.error('Error bulk adding expenses:', err);
+                throw err;
+            }
+        },
+        [user]
+    );
+
     const updateExpense = useCallback(
         async (id: string, data: ExpenseFormData) => {
             if (!user) {
@@ -324,7 +406,12 @@ export function useExpenses(): UseExpensesReturn {
 
                 setExpenses((prev) => prev.filter((expense) => expense.id !== id));
                 if (target?.receiptPath) {
-                    void deleteReceiptFile(target.receiptPath);
+                    const isReceiptStillReferenced = expenses.some(
+                        (expense) => expense.id !== id && expense.receiptPath === target.receiptPath
+                    );
+                    if (!isReceiptStillReferenced) {
+                        void deleteReceiptFile(target.receiptPath);
+                    }
                 }
                 setError(null);
             } catch (err) {
@@ -345,6 +432,7 @@ export function useExpenses(): UseExpensesReturn {
     return {
         expenses,
         addExpense,
+        addExpensesBulk,
         addRecurringTransaction,
         updateExpense,
         deleteExpense,

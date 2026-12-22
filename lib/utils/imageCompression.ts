@@ -3,6 +3,11 @@ const JPEG_QUALITY = 0.82;
 const MAX_VERCEL_SAFE_BYTES = 4 * 1024 * 1024;
 const COMPRESS_THRESHOLD_BYTES = 600 * 1024;
 
+export interface PrepareBillFileOptions {
+    maxDimension?: number;
+    quality?: number;
+}
+
 function replaceExtensionWithJpg(filename: string): string {
     const dotIndex = filename.lastIndexOf('.');
     const baseName = dotIndex > 0 ? filename.slice(0, dotIndex) : filename || 'bill';
@@ -54,7 +59,12 @@ async function decodeImage(file: File): Promise<{
  * Compresses and resizes bill images client-side so uploads stay comfortably
  * below Vercel's 4.5 MB serverless request body limit.
  */
-export async function prepareBillFile(file: File): Promise<File> {
+export async function prepareBillFile(
+    file: File,
+    options?: PrepareBillFileOptions
+): Promise<File> {
+    const maxDimension = options?.maxDimension ?? MAX_DIMENSION;
+    const quality = options?.quality ?? JPEG_QUALITY;
     if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
         if (file.size > MAX_VERCEL_SAFE_BYTES) {
             throw new Error('PDF file is too large (max 4 MB). Please upload a screenshot instead.');
@@ -80,7 +90,7 @@ export async function prepareBillFile(file: File): Promise<File> {
         }
 
         const maxSide = Math.max(width, height);
-        const scale = maxSide > MAX_DIMENSION ? MAX_DIMENSION / maxSide : 1;
+        const scale = maxSide > maxDimension ? maxDimension / maxSide : 1;
         const targetWidth = Math.max(1, Math.round(width * scale));
         const targetHeight = Math.max(1, Math.round(height * scale));
 
@@ -99,7 +109,7 @@ export async function prepareBillFile(file: File): Promise<File> {
         decoded.draw(ctx, targetWidth, targetHeight);
 
         const blob = await new Promise<Blob | null>((resolve) =>
-            canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY)
+            canvas.toBlob(resolve, 'image/jpeg', quality)
         );
 
         if (
