@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { LayoutDashboard, Target, Plus, Settings, Download } from 'lucide-react';
+import { LayoutDashboard, Target, Plus, Settings, ScanLine } from 'lucide-react';
 import { TouchButton } from './TouchButton';
 import Link from 'next/link';
 
@@ -9,7 +9,7 @@ interface BottomNavProps {
     activePage?: 'dashboard' | 'settings';
     onAddClick?: () => void;
     onBudgetClick?: () => void;
-    onExportClick?: () => void;
+    onScanClick?: () => void;
 }
 
 interface NavItemProps {
@@ -50,7 +50,7 @@ function NavItem({ icon, label, isActive, onClick, href }: NavItemProps) {
     );
 }
 
-export default function BottomNav({ activePage, onAddClick, onBudgetClick, onExportClick }: BottomNavProps) {
+export default function BottomNav({ activePage, onAddClick, onBudgetClick, onScanClick }: BottomNavProps) {
     return (
         <nav
             className="md:hidden fixed bottom-0 left-0 right-0 z-[900] flex items-stretch"
@@ -96,11 +96,12 @@ export default function BottomNav({ activePage, onAddClick, onBudgetClick, onExp
                 </TouchButton>
             </div>
 
-            {/* 4 — Export */}
+            {/* 4 — Scan */}
             <NavItem
-                icon={<Download size={22} />}
-                label="Export"
-                onClick={onExportClick}
+                icon={<ScanLine size={22} />}
+                label="Scan"
+                onClick={onScanClick}
+                href={onScanClick ? undefined : '/dashboard?scan=1'}
             />
 
             {/* 5 — Settings */}

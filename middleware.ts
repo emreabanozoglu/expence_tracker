@@ -28,14 +28,16 @@ export async function middleware(request: NextRequest) {
 
     const { data: { user } } = await supabase.auth.getUser()
 
-    // Redirect authenticated users from landing page to dashboard
-    if (user && request.nextUrl.pathname === '/') {
-        return NextResponse.redirect(new URL('/dashboard', request.url))
+    const { pathname } = request.nextUrl
+
+    // Redirect unauthenticated users to auth
+    if (!user && (pathname === '/' || pathname.startsWith('/dashboard') || pathname.startsWith('/settings'))) {
+        return NextResponse.redirect(new URL('/auth', request.url))
     }
 
-    // Redirect unauthenticated users from dashboard to auth
-    if (!user && request.nextUrl.pathname.startsWith('/dashboard')) {
-        return NextResponse.redirect(new URL('/auth', request.url))
+    // Redirect authenticated users to dashboard
+    if (user && (pathname === '/' || pathname === '/auth')) {
+        return NextResponse.redirect(new URL('/dashboard', request.url))
     }
 
     return response

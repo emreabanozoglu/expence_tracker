@@ -21,6 +21,7 @@ import Tooltip from '../ui/Tooltip';
 
 export interface ExpenseFormProps {
     expense?: Expense;
+    initialValues?: Partial<ExpenseFormData>;
     initialRecurringState?: {
         isRecurring: boolean;
         frequency: RecurrenceFrequency;
@@ -35,11 +36,11 @@ export interface ExpenseFormProps {
     onCancel: () => void;
 }
 
-export default function ExpenseForm({ expense, initialRecurringState, initialPaydayState, showRecurringToggle = true, onSubmit, onCancel }: ExpenseFormProps) {
+export default function ExpenseForm({ expense, initialValues, initialRecurringState, initialPaydayState, showRecurringToggle = true, onSubmit, onCancel }: ExpenseFormProps) {
     const { settings } = useSettingsContext();
 
     // Determine initial type
-    const initialType: TransactionType = expense?.type || 'expense';
+    const initialType: TransactionType = expense?.type || initialValues?.type || 'expense';
 
     // Get available categories based on type
     const getCategories = (type: TransactionType) => {
@@ -55,15 +56,15 @@ export default function ExpenseForm({ expense, initialRecurringState, initialPay
 
     const [formData, setFormData] = useState<ExpenseFormData>({
         type: initialType,
-        amount: expense?.amount.toString() || '',
-        category: expense?.category || (getCategories(initialType)[0]?.name as Category) || 'Food',
-        description: expense?.description || '',
-        date: expense?.date.split('T')[0] || new Date().toISOString().split('T')[0],
-        isRecurring: initialRecurringState?.isRecurring ?? false,
-        frequency: initialRecurringState?.frequency ?? 'monthly',
-        isSalary: initialPaydayState?.isSalary ?? false,
-        paydayRule: initialPaydayState?.paydayRule,
-        paydayDayOfMonth: initialPaydayState?.paydayDayOfMonth,
+        amount: expense?.amount.toString() || initialValues?.amount || '',
+        category: expense?.category || initialValues?.category || (getCategories(initialType)[0]?.name as Category) || 'Food',
+        description: expense?.description || initialValues?.description || '',
+        date: expense?.date.split('T')[0] || initialValues?.date?.split('T')[0] || new Date().toISOString().split('T')[0],
+        isRecurring: initialRecurringState?.isRecurring ?? initialValues?.isRecurring ?? false,
+        frequency: initialRecurringState?.frequency ?? initialValues?.frequency ?? 'monthly',
+        isSalary: initialPaydayState?.isSalary ?? initialValues?.isSalary ?? false,
+        paydayRule: initialPaydayState?.paydayRule ?? initialValues?.paydayRule,
+        paydayDayOfMonth: initialPaydayState?.paydayDayOfMonth ?? initialValues?.paydayDayOfMonth,
     });
 
     const [errors, setErrors] = useState<Partial<Record<keyof ExpenseFormData, string>>>({});

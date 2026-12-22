@@ -5,10 +5,8 @@ import "./globals.css";
 import { SettingsProvider } from '@/lib/context/SettingsContext';
 import { PaydayProvider } from '@/lib/context/PaydayContext';
 import { AuthProvider } from '@/lib/context/AuthContext';
-import { SubscriptionProvider } from '@/lib/context/SubscriptionContext';
 import { ThemeProvider } from '@/lib/context/ThemeContext';
 import RecurringTransactionManager from '@/components/RecurringTransactionManager';
-import PricingModal from '@/components/pricing-modal';
 import { Toaster } from 'react-hot-toast';
 
 export const metadata: Metadata = {
@@ -32,18 +30,15 @@ export default function RootLayout({
       </head>
       <body>
         <AuthProvider>
-          <SubscriptionProvider>
-            <RecurringTransactionManager />
-            <SettingsProvider>
-              <PaydayProvider>
-                <ThemeProvider>
-                  {children}
-                  <PricingModal />
-                  <Toaster position="top-center" />
-                </ThemeProvider>
-              </PaydayProvider>
-            </SettingsProvider>
-          </SubscriptionProvider>
+          <RecurringTransactionManager />
+          <SettingsProvider>
+            <PaydayProvider>
+              <ThemeProvider>
+                {children}
+                <Toaster position="top-center" />
+              </ThemeProvider>
+            </PaydayProvider>
+          </SettingsProvider>
         </AuthProvider>
       </body>
     </html>

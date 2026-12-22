@@ -10,7 +10,6 @@ interface AuthContextType {
     user: User | null;
     session: Session | null;
     loading: boolean;
-    signUp: (email: string, password: string, options?: { data: { [key: string]: any } }) => Promise<{ error: AuthError | null }>;
     signIn: (email: string, password: string) => Promise<{ error: AuthError | null }>;
     signOut: () => Promise<void>;
 }
@@ -42,36 +41,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return () => subscription.unsubscribe();
     }, []);
 
-    const signUp = async (email: string, password: string, options?: { data: { [key: string]: any } }) => {
-        const { data, error } = await supabase.auth.signUp({
-            email,
-            password,
-            options,
-        });
-
-        // Log detailed error information for debugging
-        if (error) {
-            console.error('Signup error details:', {
-                message: error.message,
-                status: error.status,
-                name: error.name,
-            });
-
-            // Check if it's a database-related error (500 status)
-            if (error.status === 500) {
-                console.error(
-                    '⚠️ Database error detected. This usually means the database schema is not set up.',
-                    '\nPlease run the SQL schema from supabase/schema.sql in your Supabase dashboard.',
-                    '\nSee supabase/README.md for instructions.'
-                );
-            }
-        } else if (data.user) {
-            console.log('User created successfully:', data.user.id);
-        }
-
-        return { error };
-    };
-
     const signIn = async (email: string, password: string) => {
         const { error } = await supabase.auth.signInWithPassword({
             email,
@@ -85,7 +54,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     return (
-        <AuthContext.Provider value={{ user, session, loading, signUp, signIn, signOut }}>
+        <AuthContext.Provider value={{ user, session, loading, signIn, signOut }}>
             {children}
         </AuthContext.Provider>
     );

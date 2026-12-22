@@ -2,15 +2,15 @@
 
 'use client';
 
-import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Expense, ExpenseFormData, DateRangePreset } from '@/lib/types';
 import { useExpenses } from '@/lib/hooks/useExpenses';
-import { exportToCSV } from '@/lib/utils/export';
 import { filterExpensesByDateRange } from '@/lib/utils/dateFilters';
 import { getDateRangeLabel } from '@/lib/utils/monthFilters';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import ExpenseList from '@/components/expenses/ExpenseList';
 import ExpenseForm from '@/components/expenses/ExpenseForm';
+import BillScannerModal from '@/components/expenses/BillScannerModal';
 
 import CategoryBreakdown from '@/components/dashboard/CategoryBreakdown';
 import FilterDrawer from '@/components/dashboard/FilterDrawer';
@@ -21,22 +21,19 @@ import Button from '@/components/ui/Button';
 import BottomNav from '@/components/ui/BottomNav';
 import BudgetGoalsModal from '@/components/dashboard/BudgetGoalsModal';
 import TransactionDetailsModal from '@/components/dashboard/TransactionDetailsModal';
-import { Plus, Settings, LogOut, Inbox, X, Target, Filter } from 'lucide-react';
-import { useAuth } from '@/lib/context/AuthContext';
+import { Plus, Settings, Inbox, X, Target, Filter, ScanLine } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSettingsContext } from '@/lib/context/SettingsContext';
 import { usePaydayContext } from '@/lib/context/PaydayContext';
-import PaymentVerification from '@/components/dashboard/PaymentVerification';
 
 export default function Home() {
   const { expenses, addExpense, addRecurringTransaction, updateExpense, deleteExpense, isLoading } = useExpenses();
   const { settings } = useSettingsContext();
   const { paydayConfig } = usePaydayContext();
-  const { signOut } = useAuth();
-  // searchParams logic moved to PaymentVerification component
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isScanModalOpen, setIsScanModalOpen] = useState(false);
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
   const [viewingExpense, setViewingExpense] = useState<Expense | null>(null);
   const [editingExpense, setEditingExpense] = useState<Expense | undefined>(undefined);
@@ -53,7 +50,14 @@ export default function Home() {
     setSelectedCategory(null);
   };
 
-  // Payment verification logic moved to PaymentVerification component
+  // Open bill scanner when navigated from settings via /dashboard?scan=1
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('scan') === '1') {
+      setIsScanModalOpen(true);
+      window.history.replaceState({}, '', '/dashboard');
+    }
+  }, []);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -158,8 +162,12 @@ export default function Home() {
     setViewingExpense(expense);
   };
 
-  const handleExport = () => {
-    exportToCSV(typeFilteredExpenses, settings.dateFormat);
+  const handleScanSubmit = async (data: ExpenseFormData) => {
+    if (data.isRecurring) {
+      await addRecurringTransaction(data);
+    } else {
+      await addExpense(data);
+    }
   };
 
   if (isLoading) {
@@ -173,9 +181,6 @@ export default function Home() {
 
   return (
     <ProtectedRoute>
-      <Suspense fallback={null}>
-        <PaymentVerification />
-      </Suspense>
       <div className="min-h-screen flex flex-col bg-base-100">
         <header className="bg-base-100/80 backdrop-blur-md border-b border-base-200 py-4 sticky top-0 z-50">
           <div className="w-full max-w-6xl mx-auto px-4 md:px-8 flex justify-between items-center gap-4">
@@ -198,6 +203,10 @@ export default function Home() {
                   Settings
                 </Button>
               </Link>
+              <Button variant="secondary" onClick={() => setIsScanModalOpen(true)} data-testid="scan-bill-button">
+                <ScanLine size={20} />
+                Scan Bill
+              </Button>
               <Button onClick={handleAddExpense} variant="primary" data-testid="add-expense-button">
                 <Plus size={20} />
                 Add Transaction
@@ -261,10 +270,16 @@ export default function Home() {
                 <p className="max-w-xs mx-auto mb-6">
                   There are no transactions for this period. Try selecting a different date range or add a new transaction.
                 </p>
-                <Button variant="primary" onClick={handleAddExpense} data-testid="add-expense-button-empty">
-                  <Plus size={18} className="mr-2" />
-                  Add Transaction
-                </Button>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <Button variant="secondary" onClick={() => setIsScanModalOpen(true)} data-testid="scan-bill-button-empty">
+                    <ScanLine size={18} className="mr-2" />
+                    Scan Bill
+                  </Button>
+                  <Button variant="primary" onClick={handleAddExpense} data-testid="add-expense-button-empty">
+                    <Plus size={18} className="mr-2" />
+                    Add Transaction
+                  </Button>
+                </div>
               </div>
             )}
 
@@ -319,7 +334,14 @@ export default function Home() {
           activePage="dashboard"
           onAddClick={handleAddExpense}
           onBudgetClick={() => setIsBudgetModalOpen(true)}
-          onExportClick={handleExport}
+          onScanClick={() => setIsScanModalOpen(true)}
+        />
+
+        {/* Bill Scanner Modal */}
+        <BillScannerModal
+          isOpen={isScanModalOpen}
+          onClose={() => setIsScanModalOpen(false)}
+          onSubmit={handleScanSubmit}
         />
 
         {/* Budget Goals Modal */}
