@@ -169,8 +169,8 @@ export default function CategoryBreakdown({
                                     data={chartData}
                                     cx="50%"
                                     cy="50%"
-                                    innerRadius="58%"
-                                    outerRadius="78%"
+                                    innerRadius="64%"
+                                    outerRadius="88%"
                                     paddingAngle={3}
                                     dataKey="value"
                                     onMouseEnter={isTouch ? undefined : (_, index) => setFocusedIndex(index)}

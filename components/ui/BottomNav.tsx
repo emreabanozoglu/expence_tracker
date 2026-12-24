@@ -56,7 +56,7 @@ export default function BottomNav({ activePage, onAddClick, onBudgetClick, onSca
             className="md:hidden fixed bottom-0 left-0 right-0 z-[900] flex items-stretch"
             style={{
                 background: 'var(--card-bg)',
-                borderTop: '1px solid var(--border)',
+                borderTop: '1px solid var(--border-color)',
                 boxShadow: '0 -4px 20px rgba(0,0,0,0.08)',
                 height: 'calc(52px + env(safe-area-inset-bottom, 0px))',
                 paddingBottom: 'env(safe-area-inset-bottom, 0px)',

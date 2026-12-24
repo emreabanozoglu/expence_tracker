@@ -61,7 +61,7 @@
   --background: var(--gray-50);
   --foreground: var(--gray-900);
   --card-bg: #ffffff;
-  --border: var(--gray-200);
+  --border-color: var(--gray-200);
   --input-bg: #ffffff;
   --input-border: var(--gray-300);
   --hover-bg: var(--gray-100);
@@ -113,7 +113,7 @@
   --background: hsl(0, 0%, 8%);
   --foreground: var(--gray-900);
   --card-bg: hsl(0, 0%, 12%);
-  --border: var(--gray-200);
+  --border-color: var(--gray-200);
   --input-bg: hsl(0, 0%, 15%);
   --input-border: var(--gray-300);
   --hover-bg: var(--gray-200);

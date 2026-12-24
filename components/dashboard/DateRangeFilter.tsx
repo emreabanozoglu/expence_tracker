@@ -120,25 +120,27 @@ export default function DateRangeFilter({
             </div>
 
             {mode === 'cycle' ? (
-                <div className="relative w-full">
-                    <select
-                        className={`
-                            w-full h-10 md:h-[48px] pl-3 md:pl-4 pr-9 md:pr-10 text-xs md:text-sm font-medium rounded-xl md:rounded-2xl bg-[var(--card-bg)] appearance-none cursor-pointer transition-all
-                            focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm
-                            ${dropdownActive ? 'text-primary font-bold bg-primary/5 border border-primary/30' : 'text-base-content/80 border border-base-content/10 hover:bg-base-200/50'}
-                        `}
-                        value={isExplicitCycle ? selected : ''}
-                        onChange={(e) => e.target.value && onSelect(e.target.value)}
-                    >
-                        <option value="">Select Cycle...</option>
-                        {availableCycles.map((cycle) => (
-                            <option key={cycle.value} value={cycle.value}>
-                                {cycle.label}
-                                {cycle.value === currentCycleValue ? ' (current)' : ''}
-                            </option>
-                        ))}
-                    </select>
-                    <ChevronDown size={15} className={`absolute right-3 md:right-4 top-1/2 -translate-y-1/2 pointer-events-none ${dropdownActive ? 'text-primary' : 'text-base-content/50'}`} />
+                <div className="w-full">
+                    <div className="relative w-full">
+                        <select
+                            className={`
+                                w-full h-10 md:h-[48px] pl-3 md:pl-4 pr-9 md:pr-10 text-xs md:text-sm font-medium rounded-xl md:rounded-2xl bg-[var(--card-bg)] appearance-none cursor-pointer transition-all
+                                focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm
+                                ${dropdownActive ? 'text-primary font-bold bg-primary/5 border border-primary/30' : 'text-base-content/80 border border-base-content/10 hover:bg-base-200/50'}
+                            `}
+                            value={isExplicitCycle ? selected : ''}
+                            onChange={(e) => e.target.value && onSelect(e.target.value)}
+                        >
+                            <option value="">Select Cycle...</option>
+                            {availableCycles.map((cycle) => (
+                                <option key={cycle.value} value={cycle.value}>
+                                    {cycle.label}
+                                    {cycle.value === currentCycleValue ? ' (current)' : ''}
+                                </option>
+                            ))}
+                        </select>
+                        <ChevronDown size={15} className={`absolute right-3 md:right-4 top-1/2 -translate-y-1/2 pointer-events-none ${dropdownActive ? 'text-primary' : 'text-base-content/50'}`} />
+                    </div>
                     <p className="text-[11px] md:text-xs text-base-content/60 mt-1.5 md:mt-2 mb-0">
                         Payday: {describePaydayConfig(paydayConfig)}
                     </p>
