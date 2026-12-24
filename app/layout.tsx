@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
@@ -7,6 +7,7 @@ import { PaydayProvider } from '@/lib/context/PaydayContext';
 import { AuthProvider } from '@/lib/context/AuthContext';
 import { ThemeProvider } from '@/lib/context/ThemeContext';
 import RecurringTransactionManager from '@/components/RecurringTransactionManager';
+import IOSTapFix from '@/components/pwa/IOSTapFix';
 import { Toaster } from 'react-hot-toast';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -16,9 +17,23 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: 'cover',
+};
+
 export const metadata: Metadata = {
   title: "Bibudget - Manage Your Finances",
   description: "Track your expenses, visualize spending patterns, and manage your budget effectively with Bibudget.",
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Bibudget',
+  },
 };
 
 const themeInitScript = `
@@ -39,15 +54,12 @@ export default function RootLayout({
   return (
     <html lang="en" className={plusJakartaSans.variable} suppressHydrationWarning>
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
         <meta name="color-scheme" content="light dark" />
-        <link rel="manifest" href="/manifest.json" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
+        <IOSTapFix />
         <AuthProvider>
           <RecurringTransactionManager />
           <SettingsProvider>
@@ -56,6 +68,13 @@ export default function RootLayout({
                 {children}
                 <Toaster
                   position="top-center"
+                  containerStyle={{
+                    top: 'max(16px, env(safe-area-inset-top, 16px))',
+                    left: 16,
+                    right: 16,
+                    bottom: 'auto',
+                    pointerEvents: 'none',
+                  }}
                   toastOptions={{
                     style: {
                       background: 'var(--card-bg)',

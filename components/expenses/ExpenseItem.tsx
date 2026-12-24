@@ -96,7 +96,7 @@ export default function ExpenseItem({ expense, onEdit, onDelete, onClick, showDa
 
     return (
         <div
-            className="flex gap-1.5 md:gap-2.5 px-3 py-2.5 md:px-4 md:py-3 hover:bg-[var(--hover-bg)]/80 transition-colors duration-150 items-center"
+            className="flex gap-1.5 md:gap-2.5 min-h-[52px] px-3 py-2.5 md:px-4 md:py-3 hover:bg-[var(--hover-bg)]/80 transition-colors duration-150 items-center"
             data-testid="expense-item"
         >
             {onClick ? (
@@ -115,10 +115,10 @@ export default function ExpenseItem({ expense, onEdit, onDelete, onClick, showDa
             )}
 
             {/* Separate sibling action buttons (no nested interactive elements) */}
-            <div className="flex gap-0.5 flex-shrink-0">
+            <div className="flex gap-1 flex-shrink-0">
                 <button
                     type="button"
-                    className="btn btn-ghost btn-xs btn-square h-8 w-8 min-h-0 text-base-content/45 hover:text-primary hover:bg-primary/10 active:bg-primary/15"
+                    className="btn btn-ghost btn-xs btn-square h-9 w-9 min-h-0 text-base-content/45 hover:text-primary hover:bg-primary/10 active:bg-primary/15"
                     onClick={() => onEdit(expense)}
                     aria-label="Edit expense"
                     title="Edit"
@@ -128,7 +128,7 @@ export default function ExpenseItem({ expense, onEdit, onDelete, onClick, showDa
                 </button>
                 <button
                     type="button"
-                    className="btn btn-ghost btn-xs btn-square h-8 w-8 min-h-0 text-base-content/45 hover:text-error hover:bg-error/10 active:bg-error/15"
+                    className="btn btn-ghost btn-xs btn-square h-9 w-9 min-h-0 text-base-content/45 hover:text-error hover:bg-error/10 active:bg-error/15"
                     onClick={() => onDelete(expense.id)}
                     aria-label="Delete expense"
                     title="Delete"

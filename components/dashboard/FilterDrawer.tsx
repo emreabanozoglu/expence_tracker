@@ -175,29 +175,29 @@ export default function FilterDrawer({
 
     const selectedSet = useMemo(() => new Set(selectedCategories), [selectedCategories]);
 
+    if (!isOpen) return null;
+
     return (
         <div
-            className={`fixed inset-0 z-[1000] transition-opacity duration-200 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            className="fixed inset-0 z-[1000]"
             aria-hidden={!isOpen}
         >
             {/* Backdrop */}
             <div
-                className="absolute inset-0 bg-black/50 backdrop-blur-xs"
+                className="absolute inset-0 bg-black/50 md:backdrop-blur-xs"
                 onClick={onClose}
                 aria-hidden="true"
             />
 
             {/* Drawer Panel */}
             <div
-                className={`
-                    absolute bottom-0 md:bottom-auto md:top-0 right-0 transform-gpu
+                className="
+                    absolute bottom-0 md:bottom-auto md:top-0 right-0
                     w-full md:w-[420px] max-h-[88dvh] md:h-dvh md:max-h-none
                     bg-[var(--card-bg)] border-t md:border-t-0 md:border-l border-[var(--border-color)]
                     rounded-t-2xl md:rounded-none md:rounded-l-2xl shadow-2xl
                     flex flex-col
-                    transition-transform duration-250 ease-out
-                    ${isOpen ? 'translate-y-0 md:translate-x-0' : 'translate-y-full md:translate-y-0 md:translate-x-full'}
-                `}
+                "
                 role="dialog"
                 aria-modal="true"
                 aria-label="Filters and sorting"

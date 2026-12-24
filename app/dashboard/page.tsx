@@ -429,7 +429,7 @@ export default function Home() {
   return (
     <ProtectedRoute>
       <div className="min-h-screen flex flex-col bg-base-100">
-        <header className="bg-[var(--card-bg)]/95 backdrop-blur-md border-b border-[var(--border-color)] py-2 md:py-3 sticky top-0 z-50 transform-gpu">
+        <header className="bg-[var(--card-bg)] md:bg-[var(--card-bg)]/95 md:backdrop-blur-md border-b border-[var(--border-color)] py-2 md:py-3 sticky top-0 z-50">
           <div className="w-full max-w-6xl mx-auto px-3 md:px-8 flex justify-between items-center gap-3">
             <Link href="/dashboard" className="flex items-center gap-2 md:gap-2.5 text-base-content hover:text-base-content">
               <Image src="/logo.png" alt="Bibudget Logo" width={28} height={28} className="w-6 h-6 md:w-7 md:h-7 rounded-md" priority />
@@ -466,7 +466,7 @@ export default function Home() {
           </div>
         </header>
 
-        <main className="flex-1 py-3 md:py-6" style={{ paddingBottom: 'calc(68px + env(safe-area-inset-bottom, 0px))' }}>
+        <main className="flex-1 py-3 md:py-6" style={{ paddingBottom: 'calc(72px + env(safe-area-inset-bottom, 0px))' }}>
           <div className="w-full max-w-6xl mx-auto px-3 md:px-8 flex flex-col gap-3 md:gap-4">
 
             {/* At-a-glance Summary Strip */}
@@ -496,7 +496,7 @@ export default function Home() {
                         key={period.value}
                         type="button"
                         onClick={() => setDateRange(period.value)}
-                        className={`px-2.5 md:px-3.5 py-1.5 rounded-[10px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap touch-manipulation ${
+                        className={`min-h-[38px] px-3 md:px-3.5 py-1.5 rounded-[10px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap touch-manipulation ${
                           isActive
                             ? 'bg-[var(--card-bg)] text-base-content font-semibold border border-[var(--border-color)]'
                             : 'text-base-content/60 hover:text-base-content border border-transparent'
@@ -516,7 +516,7 @@ export default function Home() {
                       variant="ghost"
                       size="sm"
                       onClick={handleResetFilters}
-                      className="text-xs h-8 px-2.5 text-base-content/65 hover:text-base-content"
+                      className="text-xs h-9 min-h-[36px] px-2.5 text-base-content/65 hover:text-base-content"
                     >
                       Reset
                     </Button>
@@ -525,7 +525,7 @@ export default function Home() {
                     variant="ghost"
                     size="sm"
                     onClick={() => setIsFilterDrawerOpen(true)}
-                    className={`relative h-8 px-2.5 md:px-3 text-xs rounded-xl border transition-colors ${
+                    className={`relative h-9 min-h-[36px] px-2.5 md:px-3 text-xs rounded-xl border transition-colors ${
                       activeFilterCount > 0
                         ? 'bg-primary/10 text-primary border-primary/30 hover:bg-primary/15 font-semibold'
                         : 'bg-[var(--card-bg)] border-[var(--border-color)] text-base-content/80 hover:bg-base-200/70'
@@ -559,7 +559,7 @@ export default function Home() {
                     key={chip.key}
                     type="button"
                     onClick={chip.onRemove}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/25 hover:bg-primary/15 transition-colors cursor-pointer touch-manipulation"
+                    className="inline-flex items-center gap-1 min-h-[32px] px-3 py-1.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/25 hover:bg-primary/15 transition-colors cursor-pointer touch-manipulation"
                     aria-label={`Remove filter ${chip.label}`}
                     data-testid={`active-chip-${chip.key}`}
                   >
@@ -634,7 +634,7 @@ export default function Home() {
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value as SortOption)}
                       aria-label="Sort transactions"
-                      className="select select-bordered h-7 min-h-7 pl-2.5 pr-7 text-xs font-medium rounded-lg bg-[var(--card-bg)] border-[var(--border-color)] text-base-content/80 w-auto shrink-0"
+                      className="select select-bordered h-8 min-h-8 pl-2.5 pr-7 text-xs font-medium rounded-lg bg-[var(--card-bg)] border-[var(--border-color)] text-base-content/80 w-auto shrink-0"
                       data-testid="sort-select"
                     >
                       <option value="newest">Newest</option>

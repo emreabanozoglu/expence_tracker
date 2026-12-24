@@ -61,7 +61,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' }:
     };
 
     return (
-        <div className="modal modal-open modal-middle bg-black/55 backdrop-blur-xs z-[2000]" onClick={onClose}>
+        <div className="modal modal-open modal-middle bg-black/55 md:backdrop-blur-xs z-[2000]" onClick={onClose}>
             <div
                 className={`modal-box relative w-[calc(100%-1.5rem)] md:w-full ${sizeClasses[size]} bg-[var(--card-bg)] border border-[var(--border-color)] shadow-2xl p-3.5 md:p-5 max-h-[90dvh] md:max-h-[85dvh] rounded-2xl overflow-y-auto !overflow-x-visible`}
                 onClick={(e) => e.stopPropagation()}

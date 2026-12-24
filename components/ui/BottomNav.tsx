@@ -60,9 +60,9 @@ function NavItem({ icon, label, isActive, onClick, href }: NavItemProps) {
 export default function BottomNav({ activePage, onAddClick, onBudgetClick, onScanClick }: BottomNavProps) {
     return (
         <nav
-            className="md:hidden fixed bottom-0 left-0 right-0 z-[900] flex items-stretch transform-gpu bg-[var(--card-bg)]/95 backdrop-blur-md border-t border-[var(--border-color)]"
+            className="md:hidden fixed bottom-0 left-0 right-0 z-[900] flex items-stretch bg-[var(--card-bg)] border-t border-[var(--border-color)]"
             style={{
-                height: 'calc(52px + env(safe-area-inset-bottom, 0px))',
+                height: 'calc(56px + env(safe-area-inset-bottom, 0px))',
                 paddingBottom: 'env(safe-area-inset-bottom, 0px)',
                 paddingLeft: 'env(safe-area-inset-left, 0px)',
                 paddingRight: 'env(safe-area-inset-right, 0px)',
@@ -87,10 +87,10 @@ export default function BottomNav({ activePage, onAddClick, onBudgetClick, onSca
             {/* 3 — Add (center) */}
             <div className="flex items-center justify-center flex-1">
                 <TouchButton
-                    className="flex items-center justify-center rounded-full bg-primary text-primary-content border-none outline-none cursor-pointer shadow-md shadow-primary/25 active:scale-92 transition-transform duration-150"
+                    className="flex items-center justify-center rounded-full bg-primary text-primary-content border-none outline-none cursor-pointer shadow-md shadow-primary/25 active:opacity-80"
                     style={{
-                        width: '38px',
-                        height: '38px',
+                        width: '42px',
+                        height: '42px',
                     }}
                     onTap={onAddClick}
                     aria-label="Add Transaction"

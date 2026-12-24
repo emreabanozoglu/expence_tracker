@@ -14,7 +14,7 @@ export default function ThemeToggle() {
         return (
             <button
                 type="button"
-                className="btn btn-ghost btn-sm btn-square text-base-content/60"
+                className="btn btn-ghost btn-square h-9 w-9 min-h-9 text-base-content/60"
                 aria-label="Toggle theme"
                 data-testid="theme-toggle"
             >
@@ -26,7 +26,7 @@ export default function ThemeToggle() {
     return (
         <button
             type="button"
-            className="btn btn-ghost btn-sm btn-square text-base-content/70 hover:text-base-content hover:bg-base-200"
+            className="btn btn-ghost btn-square h-9 w-9 min-h-9 text-base-content/70 hover:text-base-content hover:bg-base-200"
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
             title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}

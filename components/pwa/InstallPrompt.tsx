@@ -89,27 +89,31 @@ export default function InstallPrompt() {
             </div>
 
             {/* iOS Instructions Modal */}
-            <div
-                className={`fixed inset-0 bg-black/50 z-40 transition-opacity duration-300 ${showIOSInstructions ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
-                onClick={() => setShowIOSInstructions(false)}
-            />
-            <div className={`fixed bottom-0 left-0 right-0 bg-base-100 p-8 rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-50 transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${showIOSInstructions ? 'translate-y-0' : 'translate-y-full'}`}>
-                <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-xl font-bold m-0 text-base-content">Install Application</h3>
-                    <button onClick={() => setShowIOSInstructions(false)} className="btn btn-circle btn-ghost btn-sm text-base-content">
-                        <X size={24} />
-                    </button>
-                </div>
+            {showIOSInstructions && (
+                <>
+                    <div
+                        className="fixed inset-0 bg-black/50 z-40"
+                        onClick={() => setShowIOSInstructions(false)}
+                    />
+                    <div className="fixed bottom-0 left-0 right-0 bg-base-100 p-8 rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-50">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="text-xl font-bold m-0 text-base-content">Install Application</h3>
+                            <button onClick={() => setShowIOSInstructions(false)} className="btn btn-circle btn-ghost btn-sm text-base-content">
+                                <X size={24} />
+                            </button>
+                        </div>
 
-                <div className="flex items-center gap-4 mb-4 text-base text-base-content">
-                    <Share className="text-primary" size={24} />
-                    <span>1. Tap the <strong>Share</strong> button</span>
-                </div>
-                <div className="flex items-center gap-4 mb-2 text-base text-base-content">
-                    <PlusSquare className="text-primary" size={24} />
-                    <span>2. Select <strong>Add to Home Screen</strong></span>
-                </div>
-            </div>
+                        <div className="flex items-center gap-4 mb-4 text-base text-base-content">
+                            <Share className="text-primary" size={24} />
+                            <span>1. Tap the <strong>Share</strong> button</span>
+                        </div>
+                        <div className="flex items-center gap-4 mb-2 text-base text-base-content">
+                            <PlusSquare className="text-primary" size={24} />
+                            <span>2. Select <strong>Add to Home Screen</strong></span>
+                        </div>
+                    </div>
+                </>
+            )}
         </div>
     );
 }

@@ -1,8 +1,25 @@
 @import "tailwindcss";
 @plugin "daisyui";
 
+/* Neutralize DaisyUI 5 :root scroll-driven animation timeline (iOS WebKit hit-test safety) */
+:root {
+  animation: none !important;
+  animation-timeline: auto !important;
+  scrollbar-gutter: auto !important;
+}
+
 /* ===== Mobile Touch Optimization ===== */
 @media (pointer: coarse) {
+  html,
+  body {
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+  }
+
+  .btn:active {
+    translate: none !important;
+    transform: none !important;
+  }
 
   a,
   button,
@@ -197,6 +214,7 @@
   html {
     max-width: 100%;
     scroll-behavior: smooth;
+    touch-action: manipulation;
     accent-color: var(--color-primary);
     scrollbar-color: var(--gray-300) transparent;
     scrollbar-width: thin;
@@ -225,6 +243,7 @@
     -moz-osx-font-smoothing: grayscale;
     line-height: 1.5;
     overflow-wrap: break-word;
+    touch-action: manipulation;
     caret-color: var(--color-primary);
   }
 
