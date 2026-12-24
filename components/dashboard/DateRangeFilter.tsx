@@ -1,11 +1,12 @@
-// Date Range Filter Component - Salary Cycle & Calendar Month modes
+// Date Range Filter Component - Salary Cycle, Calendar Month, Quick & Custom modes
 
 'use client';
 
 import React, { useMemo, useState, useEffect } from 'react';
-import { DateRangePreset, PaydayConfig } from '@/lib/types';
-import { Expense } from '@/lib/types';
+import { format, subDays } from 'date-fns';
+import { DateRangePreset, PaydayConfig, Expense } from '@/lib/types';
 import { getAvailableMonths } from '@/lib/utils/monthFilters';
+import { parseCustomDateRange } from '@/lib/utils/dateFilters';
 import {
     DEFAULT_PAYDAY_CONFIG,
     describePaydayConfig,
@@ -13,8 +14,7 @@ import {
     getCurrentCycle,
     isSalaryCyclePreset,
 } from '@/lib/utils/salaryCycle';
-import { Calendar, ChevronDown, Wallet } from 'lucide-react';
-import { TouchButton } from '../ui/TouchButton';
+import { Calendar, ChevronDown, Wallet, CalendarRange } from 'lucide-react';
 
 export interface DateRangeFilterProps {
     selected: DateRangePreset;
@@ -23,10 +23,13 @@ export interface DateRangeFilterProps {
     paydayConfig?: PaydayConfig;
 }
 
-type FilterMode = 'cycle' | 'month';
+type FilterMode = 'cycle' | 'month' | 'custom';
 
-const modeOf = (preset: DateRangePreset): FilterMode =>
-    preset === 'currentCycle' || isSalaryCyclePreset(preset) ? 'cycle' : 'month';
+const modeOf = (preset: DateRangePreset): FilterMode => {
+    if (parseCustomDateRange(preset)) return 'custom';
+    if (preset === 'currentCycle' || isSalaryCyclePreset(preset)) return 'cycle';
+    return 'month';
+};
 
 export default function DateRangeFilter({
     selected,
@@ -35,9 +38,21 @@ export default function DateRangeFilter({
     paydayConfig = DEFAULT_PAYDAY_CONFIG,
 }: DateRangeFilterProps) {
     const [mode, setMode] = useState<FilterMode>(() => modeOf(selected));
+    const parsedCustom = parseCustomDateRange(selected);
+    const [customFrom, setCustomFrom] = useState(
+        () => parsedCustom?.from || format(subDays(new Date(), 30), 'yyyy-MM-dd')
+    );
+    const [customTo, setCustomTo] = useState(
+        () => parsedCustom?.to || format(new Date(), 'yyyy-MM-dd')
+    );
 
     useEffect(() => {
         setMode(modeOf(selected));
+        const custom = parseCustomDateRange(selected);
+        if (custom) {
+            setCustomFrom(custom.from);
+            setCustomTo(custom.to);
+        }
     }, [selected]);
 
     const availableMonths = useMemo(() => getAvailableMonths(expenses), [expenses]);
@@ -50,88 +65,105 @@ export default function DateRangeFilter({
         [paydayConfig]
     );
 
-    const quickFilters: { value: DateRangePreset; label: string }[] =
-        mode === 'cycle'
-            ? [
-                { value: 'all', label: 'All Time' },
-                { value: 'currentCycle', label: 'Current Cycle' },
-            ]
-            : [
-                { value: 'all', label: 'All Time' },
-                { value: 'thisMonth', label: 'This Month' },
-                { value: 'lastMonth', label: 'Last Month' },
-            ];
+    const quickChips: { value: DateRangePreset; label: string }[] = [
+        { value: 'currentCycle', label: 'Current Cycle' },
+        { value: 'last7Days', label: 'Last 7d' },
+        { value: 'last30Days', label: 'Last 30d' },
+        { value: 'thisMonth', label: 'This Month' },
+        { value: 'lastMonth', label: 'Last Month' },
+        { value: 'all', label: 'All Time' },
+    ];
 
     const handleModeChange = (next: FilterMode) => {
         setMode(next);
-        if (selected === 'all') return;
-        onSelect(next === 'cycle' ? 'currentCycle' : 'thisMonth');
+        if (next === 'cycle') {
+            onSelect('currentCycle');
+        } else if (next === 'month') {
+            onSelect('thisMonth');
+        } else if (customFrom && customTo && customFrom <= customTo) {
+            onSelect(`custom:${customFrom}:${customTo}`);
+        }
+    };
+
+    const handleCustomChange = (nextFrom: string, nextTo: string) => {
+        setCustomFrom(nextFrom);
+        setCustomTo(nextTo);
+        if (nextFrom && nextTo && nextFrom <= nextTo) {
+            onSelect(`custom:${nextFrom}:${nextTo}`);
+        }
     };
 
     const isExplicitCycle = isSalaryCyclePreset(selected);
     const isMonthSelected = /^\d{4}-\d{2}$/.test(selected);
-    const dropdownActive = mode === 'cycle' ? isExplicitCycle : isMonthSelected;
 
     const modes: { value: FilterMode; label: string; icon: React.ReactNode }[] = [
-        { value: 'cycle', label: 'Salary Cycle', icon: <Wallet size={14} /> },
-        { value: 'month', label: 'Month', icon: <Calendar size={14} /> },
+        { value: 'cycle', label: 'Cycle', icon: <Wallet size={13} /> },
+        { value: 'month', label: 'Month', icon: <Calendar size={13} /> },
+        { value: 'custom', label: 'Custom', icon: <CalendarRange size={13} /> },
     ];
 
     return (
-        <div className="flex flex-col gap-2 md:gap-3 w-full">
-            {/* Mode switch */}
-            <div className="flex bg-base-200/50 p-1 rounded-lg md:rounded-xl h-8 md:h-10 w-full">
+        <div className="flex flex-col gap-2.5 w-full">
+            {/* Quick Range Chips */}
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick date presets">
+                {quickChips.map((chip) => {
+                    const active = selected === chip.value;
+                    return (
+                        <button
+                            key={chip.value}
+                            type="button"
+                            onClick={() => onSelect(chip.value)}
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer touch-manipulation ${
+                                active
+                                    ? 'bg-primary text-primary-content border-primary font-semibold'
+                                    : 'bg-base-200/60 text-base-content/75 border-[var(--border-color)] hover:bg-base-200'
+                            }`}
+                            aria-pressed={active}
+                            data-testid={`drawer-date-chip-${chip.value}`}
+                        >
+                            {chip.label}
+                        </button>
+                    );
+                })}
+            </div>
+
+            {/* Mode Switch */}
+            <div className="grid grid-cols-3 bg-base-200/70 p-0.5 rounded-xl border border-[var(--border-color)]">
                 {modes.map((option) => (
-                    <TouchButton
+                    <button
                         key={option.value}
+                        type="button"
                         className={`
-                            flex-1 px-2.5 md:px-3 gap-1.5 text-xs md:text-sm font-medium rounded-md md:rounded-lg transition-all duration-200 border-none cursor-pointer flex items-center justify-center
+                            py-1.5 px-2 gap-1 text-xs font-medium rounded-[10px] transition-colors border cursor-pointer flex items-center justify-center touch-manipulation
                             ${mode === option.value
-                                ? 'bg-primary text-primary-content shadow-sm'
-                                : 'text-base-content/60 hover:bg-base-300/50 hover:text-base-content'
+                                ? 'bg-[var(--card-bg)] text-base-content font-semibold border-[var(--border-color)]'
+                                : 'text-base-content/60 border-transparent hover:text-base-content'
                             }
                         `}
-                        onTap={() => handleModeChange(option.value)}
+                        onClick={() => handleModeChange(option.value)}
+                        aria-pressed={mode === option.value}
+                        data-testid={`drawer-date-mode-${option.value}`}
                     >
                         {option.icon}
                         {option.label}
-                    </TouchButton>
+                    </button>
                 ))}
             </div>
 
-            <div className="flex items-center gap-2 md:gap-3 p-1 bg-[var(--card-bg)] rounded-xl md:rounded-2xl border border-base-content/5 shadow-sm w-full">
-                <div className="flex bg-base-200/50 p-1 rounded-lg md:rounded-xl flex-1 h-8 md:h-10 w-full overflow-x-auto hide-scrollbar">
-                    {quickFilters.map((option) => (
-                        <TouchButton
-                            key={option.value}
-                            className={`
-                                flex-1 px-2.5 md:px-3 min-w-max relative z-10 text-xs md:text-sm font-medium rounded-md md:rounded-lg transition-all duration-200 border-none cursor-pointer flex items-center justify-center
-                                ${selected === option.value
-                                    ? 'bg-primary text-primary-content shadow-sm'
-                                    : 'text-base-content/60 hover:bg-base-300/50 hover:text-base-content'
-                                }
-                            `}
-                            onTap={() => onSelect(option.value)}
-                        >
-                            {option.label}
-                        </TouchButton>
-                    ))}
-                </div>
-            </div>
-
-            {mode === 'cycle' ? (
+            {mode === 'cycle' && (
                 <div className="w-full">
                     <div className="relative w-full">
                         <select
                             className={`
-                                w-full h-10 md:h-[48px] pl-3 md:pl-4 pr-9 md:pr-10 text-xs md:text-sm font-medium rounded-xl md:rounded-2xl bg-[var(--card-bg)] appearance-none cursor-pointer transition-all
-                                focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm
-                                ${dropdownActive ? 'text-primary font-bold bg-primary/5 border border-primary/30' : 'text-base-content/80 border border-base-content/10 hover:bg-base-200/50'}
+                                w-full h-10 pl-3 pr-9 text-base sm:text-xs font-medium rounded-xl bg-[var(--card-bg)] appearance-none cursor-pointer transition-colors
+                                focus:outline-none focus:border-primary
+                                ${isExplicitCycle ? 'text-primary font-semibold bg-primary/5 border border-primary/35' : 'text-base-content/85 border border-[var(--border-color)] hover:bg-base-200/50'}
                             `}
                             value={isExplicitCycle ? selected : ''}
                             onChange={(e) => e.target.value && onSelect(e.target.value)}
+                            aria-label="Select salary cycle"
                         >
-                            <option value="">Select Cycle...</option>
+                            <option value="">Select specific cycle...</option>
                             {availableCycles.map((cycle) => (
                                 <option key={cycle.value} value={cycle.value}>
                                     {cycle.label}
@@ -139,34 +171,62 @@ export default function DateRangeFilter({
                                 </option>
                             ))}
                         </select>
-                        <ChevronDown size={15} className={`absolute right-3 md:right-4 top-1/2 -translate-y-1/2 pointer-events-none ${dropdownActive ? 'text-primary' : 'text-base-content/50'}`} />
+                        <ChevronDown size={15} className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${isExplicitCycle ? 'text-primary' : 'text-base-content/50'}`} />
                     </div>
-                    <p className="text-[11px] md:text-xs text-base-content/60 mt-1.5 md:mt-2 mb-0">
+                    <p className="text-[11px] text-base-content/55 mt-1.5 mb-0">
                         Payday: {describePaydayConfig(paydayConfig)}
                     </p>
                 </div>
-            ) : (
-                availableMonths.length > 0 && (
-                    <div className="relative w-full">
-                        <select
-                            className={`
-                                w-full h-10 md:h-[48px] pl-3 md:pl-4 pr-9 md:pr-10 text-xs md:text-sm font-medium rounded-xl md:rounded-2xl bg-[var(--card-bg)] appearance-none cursor-pointer transition-all
-                                focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm
-                                ${dropdownActive ? 'text-primary font-bold bg-primary/5 border border-primary/30' : 'text-base-content/80 border border-base-content/10 hover:bg-base-200/50'}
-                            `}
-                            value={isMonthSelected ? selected : ''}
-                            onChange={(e) => e.target.value && onSelect(e.target.value)}
-                        >
-                            <option value="">Select Month...</option>
-                            {availableMonths.map((month) => (
-                                <option key={month.value} value={month.value}>
-                                    {month.label}
-                                </option>
-                            ))}
-                        </select>
-                        <ChevronDown size={15} className={`absolute right-3 md:right-4 top-1/2 -translate-y-1/2 pointer-events-none ${dropdownActive ? 'text-primary' : 'text-base-content/50'}`} />
-                    </div>
-                )
+            )}
+
+            {mode === 'month' && availableMonths.length > 0 && (
+                <div className="relative w-full">
+                    <select
+                        className={`
+                            w-full h-10 pl-3 pr-9 text-base sm:text-xs font-medium rounded-xl bg-[var(--card-bg)] appearance-none cursor-pointer transition-colors
+                            focus:outline-none focus:border-primary
+                            ${isMonthSelected ? 'text-primary font-semibold bg-primary/5 border border-primary/35' : 'text-base-content/85 border border-[var(--border-color)] hover:bg-base-200/50'}
+                        `}
+                        value={isMonthSelected ? selected : ''}
+                        onChange={(e) => e.target.value && onSelect(e.target.value)}
+                        aria-label="Select month"
+                    >
+                        <option value="">Select specific month...</option>
+                        {availableMonths.map((month) => (
+                            <option key={month.value} value={month.value}>
+                                {month.label}
+                            </option>
+                        ))}
+                    </select>
+                    <ChevronDown size={15} className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${isMonthSelected ? 'text-primary' : 'text-base-content/50'}`} />
+                </div>
+            )}
+
+            {mode === 'custom' && (
+                <div className="grid grid-cols-2 gap-2">
+                    <label className="flex flex-col gap-1">
+                        <span className="text-[11px] font-medium text-base-content/60">From</span>
+                        <input
+                            type="date"
+                            value={customFrom}
+                            max={customTo}
+                            onChange={(e) => handleCustomChange(e.target.value, customTo)}
+                            className="input input-bordered h-9 min-h-9 px-2.5 text-base sm:text-xs w-full bg-[var(--card-bg)] border-[var(--border-color)]"
+                            data-testid="custom-date-from"
+                        />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                        <span className="text-[11px] font-medium text-base-content/60">To</span>
+                        <input
+                            type="date"
+                            value={customTo}
+                            min={customFrom}
+                            onChange={(e) => handleCustomChange(customFrom, e.target.value)}
+                            className="input input-bordered h-9 min-h-9 px-2.5 text-base sm:text-xs w-full bg-[var(--card-bg)] border-[var(--border-color)]"
+                            data-testid="custom-date-to"
+                        />
+                    </label>
+                </div>
             )}
         </div>
     );

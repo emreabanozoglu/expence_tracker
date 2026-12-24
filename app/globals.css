@@ -202,6 +202,12 @@
     scrollbar-width: thin;
   }
 
+  @media (pointer: coarse) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   @media (max-width: 767px) {
     html {
       scroll-padding-top: 56px;

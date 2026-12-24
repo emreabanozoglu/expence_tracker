@@ -17,6 +17,53 @@ const DEFAULT_SETTINGS: AppSettings = {
     categories: DEFAULT_CATEGORIES,
 };
 
+/**
+ * Non-destructively appends any newly added built-in categories to a user's
+ * saved categories list while preserving all custom categories and edits.
+ * Keeps "Other" at the end of each type group.
+ */
+function mergeMissingDefaultCategories(saved: CustomCategory[]): {
+    merged: CustomCategory[];
+    addedCount: number;
+} {
+    const existingKeys = new Set(
+        saved.map((cat) => `${(cat.type || 'expense').toLowerCase()}:${cat.name.trim().toLowerCase()}`)
+    );
+
+    const missing = DEFAULT_CATEGORIES.filter((def) => {
+        const key = `${def.type}:${def.name.trim().toLowerCase()}`;
+        return !existingKeys.has(key);
+    });
+
+    if (missing.length === 0) {
+        return { merged: saved, addedCount: 0 };
+    }
+
+    const insertBeforeOther = (list: CustomCategory[], additions: CustomCategory[]) => {
+        if (additions.length === 0) return list;
+        const otherIndex = list.findIndex((c) => c.name.trim().toLowerCase() === 'other');
+        if (otherIndex === -1) return [...list, ...additions];
+        return [
+            ...list.slice(0, otherIndex),
+            ...additions,
+            ...list.slice(otherIndex),
+        ];
+    };
+
+    const existingExpense = saved.filter((c) => c.type === 'expense' || !c.type);
+    const existingIncome = saved.filter((c) => c.type === 'income');
+    const missingExpense = missing.filter((c) => c.type === 'expense');
+    const missingIncome = missing.filter((c) => c.type === 'income');
+
+    return {
+        merged: [
+            ...insertBeforeOther(existingExpense, missingExpense),
+            ...insertBeforeOther(existingIncome, missingIncome),
+        ],
+        addedCount: missing.length,
+    };
+}
+
 export function useSettings() {
     const { user } = useAuth();
     const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
@@ -119,15 +166,35 @@ export function useSettings() {
                     }
                 }
 
+                let resolvedCategories: CustomCategory[] =
+                    (data.categories && Array.isArray(data.categories) && data.categories.length > 0)
+                        ? (data.categories as CustomCategory[])
+                        : DEFAULT_CATEGORIES;
+
+                if (data.categories && Array.isArray(data.categories) && data.categories.length > 0) {
+                    const { merged, addedCount } = mergeMissingDefaultCategories(resolvedCategories);
+                    if (addedCount > 0) {
+                        resolvedCategories = merged;
+                        // Silently persist newly added built-in defaults once
+                        void (supabase
+                            .from('user_settings') as any)
+                            .update({ categories: merged })
+                            .eq('user_id', user.id)
+                            .then(({ error: mergeErr }: { error: unknown }) => {
+                                if (mergeErr) {
+                                    console.error('Failed to persist merged default categories:', mergeErr);
+                                }
+                            });
+                    }
+                }
+
                 setSettings({
                     currency: finalCurrency,
                     currencySymbol: finalSymbol,
                     dateFormat: data.date_format || 'MM/dd/yyyy',
                     expenseTarget: data.expense_target,
                     savingTarget: data.saving_target,
-                    categories: (data.categories && Array.isArray(data.categories) && data.categories.length > 0)
-                        ? (data.categories as CustomCategory[])
-                        : DEFAULT_CATEGORIES,
+                    categories: resolvedCategories,
                 });
             }
         } catch (error) {

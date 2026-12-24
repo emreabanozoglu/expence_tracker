@@ -26,19 +26,34 @@ const EXTENSION_MIME_MAP: Record<string, string> = {
 
 const DEFAULT_EXPENSE_CATEGORIES = [
     'Food',
+    'Groceries',
+    'Coffee & Cafes',
     'Transport',
-    'Entertainment',
+    'Housing & Rent',
+    'Utilities & Telecom',
+    'Subscriptions',
     'Bills',
     'Shopping',
     'Health',
+    'Fitness & Sports',
+    'Personal Care',
+    'Entertainment',
+    'Travel & Flights',
     'Education',
+    'Insurance',
+    'Gifts & Donations',
+    'Pets',
+    'Taxes & Fees',
     'Other',
 ];
 
 const DEFAULT_INCOME_CATEGORIES = [
     'Salary',
     'Freelance',
+    'Bonus',
     'Investments',
+    'Rental Income',
+    'Refund',
     'Gift',
     'Other',
 ];

@@ -295,6 +295,28 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                             </option>
                         ))}
                     </select>
+                    {/* Quick-pick horizontal chips for fast 1-tap selection on mobile */}
+                    <div className="flex gap-1.5 overflow-x-auto hide-scrollbar pt-2 pb-0.5 -mx-0.5 px-0.5" role="group" aria-label="Quick category selection">
+                        {getCategories(formData.type).slice(0, 12).map((cat) => {
+                            const active = formData.category === cat.name;
+                            return (
+                                <button
+                                    key={cat.id}
+                                    type="button"
+                                    onClick={() => setFormData({ ...formData, category: cat.name as Category })}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 border transition-colors cursor-pointer touch-manipulation ${
+                                        active
+                                            ? 'bg-primary text-primary-content border-primary font-semibold'
+                                            : 'bg-base-200/60 text-base-content/75 border-[var(--border-color)] hover:bg-base-200'
+                                    }`}
+                                    aria-pressed={active}
+                                >
+                                    <span aria-hidden="true">{cat.icon}</span>
+                                    <span>{cat.name}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
                     {errors.category && <span className="text-error text-xs md:text-sm mt-0.5">{errors.category}</span>}
                 </div>
 

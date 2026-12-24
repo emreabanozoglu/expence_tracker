@@ -4,22 +4,42 @@ export type TransactionType = 'income' | 'expense';
 
 export type ExpenseCategory =
   | 'Food'
+  | 'Groceries'
+  | 'Coffee & Cafes'
   | 'Transport'
-  | 'Entertainment'
+  | 'Housing & Rent'
+  | 'Utilities & Telecom'
+  | 'Subscriptions'
   | 'Bills'
   | 'Shopping'
   | 'Health'
+  | 'Fitness & Sports'
+  | 'Personal Care'
+  | 'Entertainment'
+  | 'Travel & Flights'
   | 'Education'
-  | 'Other';
+  | 'Insurance'
+  | 'Gifts & Donations'
+  | 'Pets'
+  | 'Taxes & Fees'
+  | 'Other'
+  | (string & {});
 
 export type IncomeCategory =
   | 'Salary'
   | 'Freelance'
+  | 'Bonus'
   | 'Investments'
+  | 'Rental Income'
+  | 'Refund'
   | 'Gift'
-  | 'Other';
+  | 'Other'
+  | (string & {});
 
 export type Category = ExpenseCategory | IncomeCategory;
+
+export type SortOption = 'newest' | 'oldest' | 'highest' | 'lowest';
+export type ReceiptFilterType = 'all' | 'with' | 'without';
 
 export interface Transaction {
   id: string;
@@ -81,8 +101,15 @@ export interface DateRange {
   end: Date;
 }
 
-// 'YYYY-MM' for a calendar month, 'cycle:YYYY-MM' for a salary cycle
-export type DateRangePreset = 'all' | 'thisMonth' | 'lastMonth' | 'currentCycle' | string;
+// 'YYYY-MM' for a calendar month, 'cycle:YYYY-MM' for a salary cycle, 'custom:YYYY-MM-DD:YYYY-MM-DD' for custom range
+export type DateRangePreset =
+  | 'all'
+  | 'thisMonth'
+  | 'lastMonth'
+  | 'currentCycle'
+  | 'last7Days'
+  | 'last30Days'
+  | string;
 
 export interface MonthOption {
   value: string; // 'YYYY-MM' format

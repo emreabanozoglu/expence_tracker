@@ -1,4 +1,4 @@
-// ExpenseList Component - Date-grouped transaction ledger
+// ExpenseList Component - Date-grouped or ranked transaction ledger
 
 'use client';
 
@@ -15,6 +15,7 @@ export interface ExpenseListProps {
     onEdit: (expense: Expense) => void;
     onDelete: (id: string) => void;
     onItemClick?: (expense: Expense) => void;
+    groupByDate?: boolean;
 }
 
 function getDateGroupLabel(dateStr: string): string {
@@ -26,10 +27,18 @@ function getDateGroupLabel(dateStr: string): string {
     return format(d, 'EEE, d MMM yyyy');
 }
 
-export default function ExpenseList({ expenses, onEdit, onDelete, onItemClick }: ExpenseListProps) {
+export default function ExpenseList({
+    expenses,
+    onEdit,
+    onDelete,
+    onItemClick,
+    groupByDate = true,
+}: ExpenseListProps) {
     const { settings } = useSettingsContext();
 
     const groups = useMemo(() => {
+        if (!groupByDate) return [];
+
         const map = new Map<string, { key: string; label: string; net: number; items: Expense[] }>();
 
         for (const expense of expenses) {
@@ -50,7 +59,7 @@ export default function ExpenseList({ expenses, onEdit, onDelete, onItemClick }:
         }
 
         return Array.from(map.values());
-    }, [expenses]);
+    }, [expenses, groupByDate]);
 
     if (expenses.length === 0) {
         return (
@@ -62,6 +71,26 @@ export default function ExpenseList({ expenses, onEdit, onDelete, onItemClick }:
                 <p className="text-xs md:text-sm text-base-content/60 max-w-xs mx-auto m-0">
                     Start tracking your income and expenses by adding or scanning a bill.
                 </p>
+            </div>
+        );
+    }
+
+    if (!groupByDate) {
+        return (
+            <div
+                className="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl divide-y divide-[var(--border-color)] overflow-hidden"
+                data-testid="expense-flat-list"
+            >
+                {expenses.map((expense) => (
+                    <ExpenseItem
+                        key={expense.id}
+                        expense={expense}
+                        onEdit={onEdit}
+                        onDelete={onDelete}
+                        onClick={onItemClick}
+                        showDate
+                    />
+                ))}
             </div>
         );
     }

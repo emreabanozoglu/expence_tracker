@@ -82,7 +82,7 @@ export default function SettingsPage() {
     return (
         <ProtectedRoute>
             <div className="min-h-screen bg-base-100 flex flex-col">
-                <header className="bg-[var(--card-bg)]/90 backdrop-blur-md border-b border-[var(--border-color)] py-3 md:py-6 sticky top-0 z-40">
+                <header className="bg-[var(--card-bg)]/95 backdrop-blur-md border-b border-[var(--border-color)] py-3 md:py-6 sticky top-0 z-40 transform-gpu">
                     <div className="max-w-6xl mx-auto px-3 md:px-8 w-full flex items-start justify-between gap-4">
                         <div>
                             <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-base-content/60 text-xs md:text-sm font-medium mb-1 md:mb-2 hover:text-primary transition-colors">

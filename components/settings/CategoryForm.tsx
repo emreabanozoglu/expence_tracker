@@ -7,18 +7,25 @@ import { CustomCategory, TransactionType } from '@/lib/types';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 
-const EMOJI_OPTIONS = ['🍔', '🚗', '🎬', '📄', '🛍️', '⚕️', '📚', '📦', '🏠', '✈️', '🎮', '💼', '🎨', '⚽', '🐾', '💰'];
+const EMOJI_OPTIONS = [
+    '🍔', '🛒', '☕', '🍕', '🚗', '⛽', '🚇', '✈️',
+    '🏠', '⚡', '📱', '🔁', '📄', '🛍️', '👕', '💻',
+    '⚕️', '🏋️', '🧴', '🎬', '🎮', '📚', '🛡️', '🎁',
+    '🐾', '🏛️', '💰', '📈', '🏢', '🎉', '↩️', '📦',
+];
 const COLOR_OPTIONS = [
-    'hsl(25, 85%, 55%)',   // Orange
-    'hsl(200, 85%, 55%)',  // Blue
-    'hsl(280, 85%, 60%)',  // Purple
-    'hsl(0, 70%, 55%)',    // Red
-    'hsl(340, 85%, 60%)',  // Pink
-    'hsl(140, 70%, 50%)',  // Green
-    'hsl(45, 85%, 55%)',   // Yellow
-    'hsl(180, 70%, 50%)',  // Cyan
-    'hsl(30, 85%, 55%)',   // Brown
-    'hsl(260, 70%, 60%)',  // Indigo
+    'hsl(24, 85%, 52%)',   // Orange
+    'hsl(128, 52%, 44%)',  // Leaf Green
+    'hsl(28, 58%, 42%)',   // Espresso
+    'hsl(204, 80%, 48%)',  // Blue
+    'hsl(224, 64%, 52%)',  // Cobalt
+    'hsl(190, 72%, 42%)',  // Teal
+    'hsl(258, 72%, 58%)',  // Violet
+    'hsl(346, 75%, 52%)',  // Rose
+    'hsl(330, 72%, 54%)',  // Pink
+    'hsl(156, 65%, 40%)',  // Emerald
+    'hsl(42, 88%, 46%)',   // Amber
+    'hsl(215, 16%, 47%)',  // Slate
 ];
 
 export interface CategoryFormProps {
@@ -127,7 +134,7 @@ export default function CategoryForm({ category, onSubmit, onCancel }: CategoryF
 
             <div className="flex flex-col gap-1.5 md:gap-2">
                 <label className="text-xs md:text-sm font-bold text-base-content">Color</label>
-                <div className="grid grid-cols-10 gap-1.5 md:gap-2">
+                <div className="grid grid-cols-6 sm:grid-cols-12 gap-1.5 md:gap-2">
                     {COLOR_OPTIONS.map((colorOption) => (
                         <button
                             key={colorOption}

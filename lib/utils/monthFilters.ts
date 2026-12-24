@@ -1,9 +1,9 @@
 // Month filtering utility functions
 
-import { Expense } from '../types';
-import { format, parse, startOfMonth, endOfMonth, isSameMonth } from 'date-fns';
+import { Expense, PaydayConfig } from '../types';
+import { format, parse, isSameMonth } from 'date-fns';
 import { DEFAULT_PAYDAY_CONFIG, getCurrentCycle, parseSalaryCyclePreset } from './salaryCycle';
-import { PaydayConfig } from '../types';
+import { parseCustomDateRange } from './dateFilters';
 
 export interface MonthOption {
     value: string; // 'YYYY-MM' format
@@ -19,24 +19,22 @@ export interface MonthOption {
 export function getAvailableMonths(expenses: Expense[]): MonthOption[] {
     if (expenses.length === 0) return [];
 
-    // Create a Set to store unique month strings
     const monthSet = new Set<string>();
 
     expenses.forEach((expense) => {
         const date = new Date(expense.date);
-        const monthKey = format(date, 'yyyy-MM'); // e.g., '2026-01'
-        monthSet.add(monthKey);
+        if (!Number.isNaN(date.getTime())) {
+            monthSet.add(format(date, 'yyyy-MM'));
+        }
     });
 
-    // Convert to array and sort (most recent first)
     const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
 
-    // Convert to MonthOption objects
     return sortedMonths.map((monthKey) => {
         const date = parse(monthKey, 'yyyy-MM', new Date());
         return {
             value: monthKey,
-            label: format(date, 'MMMM yyyy'), // e.g., 'January 2026'
+            label: format(date, 'MMMM yyyy'),
             year: date.getFullYear(),
             month: date.getMonth(),
         };
@@ -66,14 +64,25 @@ export function getDateRangeLabel(
     paydayConfig: PaydayConfig = DEFAULT_PAYDAY_CONFIG
 ): string {
     if (preset === 'all') return 'All Time';
+    if (preset === 'last7Days') return 'Last 7 Days';
+    if (preset === 'last30Days') return 'Last 30 Days';
     if (preset === 'thisMonth') return 'This Month';
     if (preset === 'lastMonth') return 'Last Month';
     if (preset === 'currentCycle') return `Current Cycle · ${getCurrentCycle(paydayConfig).label}`;
 
+    const custom = parseCustomDateRange(preset);
+    if (custom) {
+        const fromDate = parse(custom.from, 'yyyy-MM-dd', new Date());
+        const toDate = parse(custom.to, 'yyyy-MM-dd', new Date());
+        if (!Number.isNaN(fromDate.getTime()) && !Number.isNaN(toDate.getTime())) {
+            const sameYear = fromDate.getFullYear() === toDate.getFullYear();
+            return `${format(fromDate, sameYear ? 'd MMM' : 'd MMM yyyy')} – ${format(toDate, 'd MMM yyyy')}`;
+        }
+    }
+
     const cycle = parseSalaryCyclePreset(preset, paydayConfig);
     if (cycle) return cycle.label;
 
-    // If it's a month key (YYYY-MM format), parse and format it
     if (/^\d{4}-\d{2}$/.test(preset)) {
         const date = parse(preset, 'yyyy-MM', new Date());
         return format(date, 'MMMM yyyy');

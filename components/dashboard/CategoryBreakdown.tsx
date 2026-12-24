@@ -1,4 +1,4 @@
-// Category Breakdown Chart Component
+// Category Breakdown Chart Component (iOS single-tap safe + multi-category selection)
 
 'use client';
 
@@ -16,23 +16,33 @@ import Card from '../ui/Card';
 export interface CategoryBreakdownProps {
     expenses: Expense[];
     filterType: 'all' | 'expense' | 'income';
-    selectedCategory?: string | null;
-    onCategorySelect?: (category: string | null) => void;
+    selectedCategories?: string[];
+    onCategoryToggle?: (category: string) => void;
+    onClearCategories?: () => void;
 }
 
 export default function CategoryBreakdown({
     expenses,
     filterType,
-    selectedCategory,
-    onCategorySelect
+    selectedCategories = [],
+    onCategoryToggle,
+    onClearCategories,
 }: CategoryBreakdownProps) {
     const { settings } = useSettingsContext();
     const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
-    const [isTouch, setIsTouch] = useState(false);
+    const [hasFinePointer, setHasFinePointer] = useState(false);
 
     useEffect(() => {
-        setIsTouch('ontouchstart' in window || navigator.maxTouchPoints > 0);
+        if (typeof window === 'undefined' || !window.matchMedia) return;
+        const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+        setHasFinePointer(mq.matches);
+        const handler = (event: MediaQueryListEvent) => setHasFinePointer(event.matches);
+        mq.addEventListener?.('change', handler);
+        return () => mq.removeEventListener?.('change', handler);
     }, []);
+
+    const selectedSet = useMemo(() => new Set(selectedCategories), [selectedCategories]);
+    const hasSelection = selectedCategories.length > 0;
 
     // Calculate data based on filter type
     const chartData = useMemo(() => {
@@ -71,12 +81,7 @@ export default function CategoryBreakdown({
     const totalAmount = useMemo(() => chartData.reduce((sum, item) => sum + item.value, 0), [chartData]);
 
     const handleCategoryClick = (categoryName: string) => {
-        if (!onCategorySelect) return;
-        if (selectedCategory === categoryName) {
-            onCategorySelect(null);
-        } else {
-            onCategorySelect(categoryName);
-        }
+        onCategoryToggle?.(categoryName);
     };
 
     const getCategoryStyles = (name: string) => {
@@ -95,7 +100,7 @@ export default function CategoryBreakdown({
     };
 
     const centerInfo = useMemo(() => {
-        if (focusedIndex !== null && chartData[focusedIndex]) {
+        if (hasFinePointer && focusedIndex !== null && chartData[focusedIndex]) {
             const item = chartData[focusedIndex];
             return {
                 label: item.name,
@@ -120,13 +125,13 @@ export default function CategoryBreakdown({
             label: filterType === 'income' ? 'Total income' : 'Total spent',
             value: formatCurrency(totalAmount, settings.currencySymbol)
         };
-    }, [focusedIndex, chartData, totalAmount, settings.currencySymbol, filterType, expenses]);
+    }, [hasFinePointer, focusedIndex, chartData, totalAmount, settings.currencySymbol, filterType, expenses]);
 
     const getOpacity = (entryName: string, index: number) => {
-        if (selectedCategory) {
-            return selectedCategory === entryName ? 1 : 0.28;
+        if (hasSelection) {
+            return selectedSet.has(entryName) ? 1 : 0.28;
         }
-        if (focusedIndex !== null) {
+        if (hasFinePointer && focusedIndex !== null) {
             return focusedIndex === index ? 1 : 0.55;
         }
         return 1;
@@ -138,13 +143,13 @@ export default function CategoryBreakdown({
                 <h3 className="text-sm md:text-base font-bold tracking-tight m-0 text-base-content">
                     {filterType === 'all' ? 'Cash flow' : filterType === 'income' ? 'Income breakdown' : 'Spending breakdown'}
                 </h3>
-                {selectedCategory && (
+                {hasSelection && (
                     <button
                         type="button"
-                        className="text-xs font-medium px-2 py-0.5 rounded-md bg-base-200 text-base-content/75 hover:text-base-content transition-colors cursor-pointer"
-                        onClick={() => onCategorySelect?.(null)}
+                        className="text-xs font-medium px-2 py-0.5 rounded-md bg-base-200 text-base-content/75 hover:text-base-content transition-colors cursor-pointer touch-manipulation"
+                        onClick={() => onClearCategories?.()}
                     >
-                        Clear
+                        Clear ({selectedCategories.length})
                     </button>
                 )}
             </div>
@@ -169,8 +174,8 @@ export default function CategoryBreakdown({
                                     paddingAngle={2.5}
                                     dataKey="value"
                                     stroke="none"
-                                    onMouseEnter={isTouch ? undefined : (_, index) => setFocusedIndex(index)}
-                                    onMouseLeave={isTouch ? undefined : () => setFocusedIndex(null)}
+                                    onMouseEnter={hasFinePointer ? (_, index) => setFocusedIndex(index) : undefined}
+                                    onMouseLeave={hasFinePointer ? () => setFocusedIndex(null) : undefined}
                                 >
                                     {chartData.map((entry, index) => {
                                         const { color } = getCategoryStyles(entry.name);
@@ -186,7 +191,7 @@ export default function CategoryBreakdown({
                                         );
                                     })}
                                 </Pie>
-                                {!isTouch && (
+                                {hasFinePointer && (
                                     <Tooltip
                                         content={() => null}
                                         cursor={false}
@@ -206,9 +211,9 @@ export default function CategoryBreakdown({
                     <div className="flex flex-col gap-1.5 max-h-[260px] overflow-y-auto pr-0.5 custom-scrollbar">
                         {chartData.map((item, index) => {
                             const { color, icon } = getCategoryStyles(item.name);
-                            const isFocused = focusedIndex === index;
-                            const isSelected = selectedCategory === item.name;
-                            const isDimmed = selectedCategory && !isSelected;
+                            const isFocused = hasFinePointer && focusedIndex === index;
+                            const isSelected = selectedSet.has(item.name);
+                            const isDimmed = hasSelection && !isSelected;
 
                             const maxPercentage = Math.max(...chartData.map(c => c.percentage));
                             const relativeWidth = maxPercentage > 0 ? (item.percentage / maxPercentage) * 100 : 0;
@@ -218,16 +223,26 @@ export default function CategoryBreakdown({
                                     type="button"
                                     key={item.name}
                                     className={`
-                                        w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl border text-left cursor-pointer relative overflow-hidden flex-shrink-0 touch-manipulation transition-all
-                                        ${isSelected ? 'border-primary/40 bg-primary/[0.06]' : 'border-transparent bg-base-200/45 hover:bg-base-200/80'}
+                                        w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl border text-left cursor-pointer relative overflow-hidden flex-shrink-0 touch-manipulation active:opacity-80 transition-colors
+                                        ${isSelected ? 'border-primary/45 bg-primary/[0.08]' : 'border-transparent bg-base-200/45 hover:bg-base-200/80'}
                                         ${isFocused && !isSelected ? 'bg-base-200/80' : ''}
                                     `}
-                                    onMouseEnter={isTouch ? undefined : () => setFocusedIndex(index)}
-                                    onMouseLeave={isTouch ? undefined : () => setFocusedIndex(null)}
+                                    onPointerEnter={(e) => {
+                                        if (e.pointerType === 'mouse' && hasFinePointer) {
+                                            setFocusedIndex(index);
+                                        }
+                                    }}
+                                    onPointerLeave={(e) => {
+                                        if (e.pointerType === 'mouse' && hasFinePointer) {
+                                            setFocusedIndex(null);
+                                        }
+                                    }}
                                     onClick={() => handleCategoryClick(item.name)}
+                                    aria-pressed={isSelected}
                                     style={{
                                         opacity: isDimmed ? 0.45 : 1,
                                     }}
+                                    data-testid={`legend-category-${item.name}`}
                                 >
                                     {/* Background Proportional Bar */}
                                     <div

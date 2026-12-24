@@ -3,7 +3,13 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Expense, ExpenseFormData, DateRangePreset } from '@/lib/types';
+import {
+  Expense,
+  ExpenseFormData,
+  DateRangePreset,
+  ReceiptFilterType,
+  SortOption,
+} from '@/lib/types';
 import { useExpenses } from '@/lib/hooks/useExpenses';
 import { filterExpensesByDateRange } from '@/lib/utils/dateFilters';
 import { getDateRangeLabel } from '@/lib/utils/monthFilters';
@@ -25,7 +31,16 @@ import BottomNav from '@/components/ui/BottomNav';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import BudgetGoalsModal from '@/components/dashboard/BudgetGoalsModal';
 import TransactionDetailsModal from '@/components/dashboard/TransactionDetailsModal';
-import { Plus, Settings, Inbox, X, Target, SlidersHorizontal, ScanLine, Search } from 'lucide-react';
+import {
+  Plus,
+  Settings,
+  Inbox,
+  X,
+  Target,
+  SlidersHorizontal,
+  ScanLine,
+  Search,
+} from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSettingsContext } from '@/lib/context/SettingsContext';
@@ -39,6 +54,13 @@ const QUICK_PERIODS: { value: DateRangePreset; label: string }[] = [
   { value: 'all', label: 'All' },
 ];
 
+const SORT_LABELS: Record<SortOption, string> = {
+  newest: 'Newest',
+  oldest: 'Oldest',
+  highest: 'Highest',
+  lowest: 'Lowest',
+};
+
 export default function Home() {
   const { expenses, addExpense, addExpensesBulk, addRecurringTransaction, updateExpense, deleteExpense, isLoading } = useExpenses();
   const { settings } = useSettingsContext();
@@ -51,10 +73,17 @@ export default function Home() {
   const [editingExpense, setEditingExpense] = useState<Expense | undefined>(undefined);
   const [deletingExpense, setDeletingExpense] = useState<Expense | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Filter & Sort State
   const [dateRange, setDateRange] = useState<DateRangePreset>('currentCycle');
   const [filterType, setFilterType] = useState<'all' | 'expense' | 'income'>('all');
   const [recurringFilter, setRecurringFilter] = useState<RecurringFilterType>('all');
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [minAmount, setMinAmount] = useState('');
+  const [maxAmount, setMaxAmount] = useState('');
+  const [currencyFilter, setCurrencyFilter] = useState<string>('all');
+  const [receiptFilter, setReceiptFilter] = useState<ReceiptFilterType>('all');
+  const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [searchQuery, setSearchQuery] = useState('');
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
@@ -62,8 +91,21 @@ export default function Home() {
     setDateRange('currentCycle');
     setFilterType('all');
     setRecurringFilter('all');
-    setSelectedCategory(null);
+    setSelectedCategories([]);
+    setMinAmount('');
+    setMaxAmount('');
+    setCurrencyFilter('all');
+    setReceiptFilter('all');
+    setSortBy('newest');
     setSearchQuery('');
+  };
+
+  const handleToggleCategory = (category: string) => {
+    setSelectedCategories((prev) =>
+      prev.includes(category)
+        ? prev.filter((c) => c !== category)
+        : [...prev, category]
+    );
   };
 
   // Open bill scanner when navigated from settings via /dashboard?scan=1
@@ -79,45 +121,66 @@ export default function Home() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
-  // 1. Filter by Date (Base for SummaryStrip & everything else)
+  // 1. Filter by Date (Base for SummaryStrip & category counts)
   const dateFilteredExpenses = useMemo(() => {
     return filterExpensesByDateRange(expenses, dateRange, paydayConfig);
   }, [expenses, dateRange, paydayConfig]);
 
   // 2. Filter by Type
   const typeFilteredExpenses = useMemo(() => {
-    if (filterType === 'all') {
-      return dateFilteredExpenses;
-    }
-    return dateFilteredExpenses.filter(t => t.type === filterType);
+    if (filterType === 'all') return dateFilteredExpenses;
+    return dateFilteredExpenses.filter((t) => t.type === filterType);
   }, [dateFilteredExpenses, filterType]);
 
-  // 3. Filter by Recurring
+  // 3. Filter by Recurring (base for chart breakdown)
   const recurringFilteredExpenses = useMemo(() => {
     if (recurringFilter === 'all') return typeFilteredExpenses;
-    if (recurringFilter === 'recurring') return typeFilteredExpenses.filter(t => t.isRecurring);
-    if (recurringFilter === 'non-recurring') return typeFilteredExpenses.filter(t => !t.isRecurring);
-    return typeFilteredExpenses;
+    if (recurringFilter === 'recurring') return typeFilteredExpenses.filter((t) => t.isRecurring);
+    return typeFilteredExpenses.filter((t) => !t.isRecurring);
   }, [typeFilteredExpenses, recurringFilter]);
 
-  // 4. Filter by Category
+  // 4. Filter by Multi-select Categories
   const categoryFilteredExpenses = useMemo(() => {
-    if (!selectedCategory) return recurringFilteredExpenses;
+    if (selectedCategories.length === 0) return recurringFilteredExpenses;
+    const set = new Set(selectedCategories);
 
-    if (filterType === 'all') {
-      if (selectedCategory === 'Expense') return recurringFilteredExpenses.filter(t => t.type === 'expense');
-      if (selectedCategory === 'Income') return recurringFilteredExpenses.filter(t => t.type === 'income');
-    }
+    return recurringFilteredExpenses.filter((t) => {
+      if (filterType === 'all') {
+        if (set.has('Expense') && t.type === 'expense') return true;
+        if (set.has('Income') && t.type === 'income') return true;
+      }
+      return set.has(t.category);
+    });
+  }, [recurringFilteredExpenses, selectedCategories, filterType]);
 
-    return recurringFilteredExpenses.filter(t => t.category === selectedCategory);
-  }, [recurringFilteredExpenses, selectedCategory, filterType]);
-
-  // 5. Filter by Search Query
-  const searchedExpenses = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return categoryFilteredExpenses;
+  // 5. Filter by Amount, Currency, and Receipt
+  const attributeFilteredExpenses = useMemo(() => {
+    const min = minAmount.trim() !== '' ? parseFloat(minAmount) : null;
+    const max = maxAmount.trim() !== '' ? parseFloat(maxAmount) : null;
 
     return categoryFilteredExpenses.filter((t) => {
+      if (min != null && !Number.isNaN(min) && t.amount < min) return false;
+      if (max != null && !Number.isNaN(max) && t.amount > max) return false;
+
+      if (currencyFilter === 'local') {
+        if (t.originalCurrency) return false;
+      } else if (currencyFilter !== 'all') {
+        if ((t.originalCurrency || '').toUpperCase() !== currencyFilter.toUpperCase()) return false;
+      }
+
+      if (receiptFilter === 'with' && !t.receiptPath) return false;
+      if (receiptFilter === 'without' && t.receiptPath) return false;
+
+      return true;
+    });
+  }, [categoryFilteredExpenses, minAmount, maxAmount, currencyFilter, receiptFilter]);
+
+  // 6. Filter by Search Query
+  const searchedExpenses = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return attributeFilteredExpenses;
+
+    return attributeFilteredExpenses.filter((t) => {
       const desc = (t.description || '').toLowerCase();
       const cat = (t.category || '').toLowerCase();
       const origCurr = (t.originalCurrency || '').toLowerCase();
@@ -131,19 +194,51 @@ export default function Home() {
         origAmt.includes(q)
       );
     });
-  }, [categoryFilteredExpenses, searchQuery]);
+  }, [attributeFilteredExpenses, searchQuery]);
 
-  // 6. Infinite Scroll Logic
-  const totalItems = searchedExpenses.length;
+  // 7. Sort
+  const sortedExpenses = useMemo(() => {
+    const copy = [...searchedExpenses];
+    switch (sortBy) {
+      case 'oldest':
+        return copy.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      case 'highest':
+        return copy.sort((a, b) => b.amount - a.amount);
+      case 'lowest':
+        return copy.sort((a, b) => a.amount - b.amount);
+      case 'newest':
+      default:
+        return copy.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    }
+  }, [searchedExpenses, sortBy]);
+
+  const matchingTotal = useMemo(
+    () => sortedExpenses.reduce((sum, item) => sum + item.amount, 0),
+    [sortedExpenses]
+  );
+
+  // 8. Infinite Scroll Logic
+  const totalItems = sortedExpenses.length;
   const visibleExpenses = useMemo(() => {
-    return searchedExpenses.slice(0, visibleCount);
-  }, [searchedExpenses, visibleCount]);
+    return sortedExpenses.slice(0, visibleCount);
+  }, [sortedExpenses, visibleCount]);
   const hasMore = visibleCount < totalItems;
 
-  // Reset visible count when filters or search change
+  // Reset visible count when filters, search, or sort change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [dateRange, filterType, recurringFilter, selectedCategory, searchQuery]);
+  }, [
+    dateRange,
+    filterType,
+    recurringFilter,
+    selectedCategories,
+    minAmount,
+    maxAmount,
+    currencyFilter,
+    receiptFilter,
+    sortBy,
+    searchQuery,
+  ]);
 
   // Load more items as the user scrolls near the bottom
   useEffect(() => {
@@ -163,27 +258,104 @@ export default function Home() {
     return () => observer.disconnect();
   }, [hasMore, visibleCount, totalItems]);
 
-  // Reset category when main filters change
+  // Clear pseudo-categories ("Expense"/"Income") when switching type away from "all"
   useEffect(() => {
-    setSelectedCategory(null);
-  }, [dateRange, filterType, recurringFilter]);
+    setSelectedCategories((prev) =>
+      prev.filter((c) => !(c === 'Expense' || c === 'Income'))
+    );
+  }, [filterType]);
 
+  // Build removable active filter chips
+  const activeChips = useMemo(() => {
+    const chips: { key: string; label: string; onRemove: () => void }[] = [];
+
+    if (filterType !== 'all') {
+      chips.push({
+        key: 'type',
+        label: filterType === 'expense' ? 'Expenses' : 'Income',
+        onRemove: () => setFilterType('all'),
+      });
+    }
+    if (dateRange !== 'currentCycle' && dateRange !== 'thisMonth' && dateRange !== 'all') {
+      chips.push({
+        key: 'date',
+        label: getDateRangeLabel(dateRange, paydayConfig),
+        onRemove: () => setDateRange('currentCycle'),
+      });
+    }
+    for (const cat of selectedCategories) {
+      chips.push({
+        key: `cat-${cat}`,
+        label: cat,
+        onRemove: () => setSelectedCategories((prev) => prev.filter((c) => c !== cat)),
+      });
+    }
+    if (minAmount.trim() !== '' || maxAmount.trim() !== '') {
+      const label =
+        minAmount && maxAmount
+          ? `${settings.currencySymbol}${minAmount}–${settings.currencySymbol}${maxAmount}`
+          : minAmount
+            ? `≥ ${settings.currencySymbol}${minAmount}`
+            : `≤ ${settings.currencySymbol}${maxAmount}`;
+      chips.push({
+        key: 'amount',
+        label,
+        onRemove: () => {
+          setMinAmount('');
+          setMaxAmount('');
+        },
+      });
+    }
+    if (currencyFilter !== 'all') {
+      chips.push({
+        key: 'currency',
+        label: currencyFilter === 'local' ? `${settings.currency} only` : currencyFilter,
+        onRemove: () => setCurrencyFilter('all'),
+      });
+    }
+    if (recurringFilter !== 'all') {
+      chips.push({
+        key: 'recurring',
+        label: recurringFilter === 'recurring' ? 'Recurring' : 'One-time',
+        onRemove: () => setRecurringFilter('all'),
+      });
+    }
+    if (receiptFilter !== 'all') {
+      chips.push({
+        key: 'receipt',
+        label: receiptFilter === 'with' ? 'With receipt' : 'No receipt',
+        onRemove: () => setReceiptFilter('all'),
+      });
+    }
+    if (sortBy !== 'newest') {
+      chips.push({
+        key: 'sort',
+        label: `Sort: ${SORT_LABELS[sortBy]}`,
+        onRemove: () => setSortBy('newest'),
+      });
+    }
+
+    return chips;
+  }, [
+    filterType,
+    dateRange,
+    paydayConfig,
+    selectedCategories,
+    minAmount,
+    maxAmount,
+    settings.currencySymbol,
+    settings.currency,
+    currencyFilter,
+    recurringFilter,
+    receiptFilter,
+    sortBy,
+  ]);
+
+  const activeFilterCount = activeChips.length;
   const hasNonDefaultFilters =
-    filterType !== 'all' ||
+    activeFilterCount > 0 ||
     dateRange !== 'currentCycle' ||
-    recurringFilter !== 'all' ||
-    selectedCategory !== null ||
     searchQuery.trim().length > 0;
-
-  const hasAdvancedFilterActive =
-    recurringFilter !== 'all' ||
-    (dateRange !== 'currentCycle' && dateRange !== 'thisMonth' && dateRange !== 'all');
-
-  const handleCategorySelect = (category: string | null) => {
-    setSelectedCategory(category);
-  };
-
-  const clearCategoryFilter = () => setSelectedCategory(null);
 
   const handleAddExpense = () => {
     setEditingExpense(undefined);
@@ -198,9 +370,7 @@ export default function Home() {
 
   const handleRequestDeleteById = (id: string) => {
     const target = expenses.find((e) => e.id === id) || null;
-    if (target) {
-      setDeletingExpense(target);
-    }
+    if (target) setDeletingExpense(target);
   };
 
   const handleRequestDeleteExpense = (expense: Expense) => {
@@ -254,10 +424,12 @@ export default function Home() {
     return <DashboardSkeleton />;
   }
 
+  const groupByDate = sortBy === 'newest' || sortBy === 'oldest';
+
   return (
     <ProtectedRoute>
       <div className="min-h-screen flex flex-col bg-base-100">
-        <header className="bg-[var(--card-bg)]/90 backdrop-blur-md border-b border-[var(--border-color)] py-2 md:py-3 sticky top-0 z-50">
+        <header className="bg-[var(--card-bg)]/95 backdrop-blur-md border-b border-[var(--border-color)] py-2 md:py-3 sticky top-0 z-50 transform-gpu">
           <div className="w-full max-w-6xl mx-auto px-3 md:px-8 flex justify-between items-center gap-3">
             <Link href="/dashboard" className="flex items-center gap-2 md:gap-2.5 text-base-content hover:text-base-content">
               <Image src="/logo.png" alt="Bibudget Logo" width={28} height={28} className="w-6 h-6 md:w-7 md:h-7 rounded-md" priority />
@@ -295,7 +467,7 @@ export default function Home() {
         </header>
 
         <main className="flex-1 py-3 md:py-6" style={{ paddingBottom: 'calc(68px + env(safe-area-inset-bottom, 0px))' }}>
-          <div className="w-full max-w-6xl mx-auto px-3 md:px-8 flex flex-col gap-3.5 md:gap-5">
+          <div className="w-full max-w-6xl mx-auto px-3 md:px-8 flex flex-col gap-3 md:gap-4">
 
             {/* At-a-glance Summary Strip */}
             {expenses.length > 0 && (
@@ -324,7 +496,7 @@ export default function Home() {
                         key={period.value}
                         type="button"
                         onClick={() => setDateRange(period.value)}
-                        className={`px-2.5 md:px-3.5 py-1.5 rounded-[10px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`px-2.5 md:px-3.5 py-1.5 rounded-[10px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap touch-manipulation ${
                           isActive
                             ? 'bg-[var(--card-bg)] text-base-content font-semibold border border-[var(--border-color)]'
                             : 'text-base-content/60 hover:text-base-content border border-transparent'
@@ -354,21 +526,56 @@ export default function Home() {
                     size="sm"
                     onClick={() => setIsFilterDrawerOpen(true)}
                     className={`relative h-8 px-2.5 md:px-3 text-xs rounded-xl border transition-colors ${
-                      hasAdvancedFilterActive || filterType !== 'all'
-                        ? 'bg-primary/8 text-primary border-primary/25 hover:bg-primary/12'
+                      activeFilterCount > 0
+                        ? 'bg-primary/10 text-primary border-primary/30 hover:bg-primary/15 font-semibold'
                         : 'bg-[var(--card-bg)] border-[var(--border-color)] text-base-content/80 hover:bg-base-200/70'
                     }`}
+                    data-testid="filters-button"
                   >
                     <SlidersHorizontal size={13} className="mr-1.5" />
                     Filters
-                    {hasAdvancedFilterActive && (
+                    {activeFilterCount > 0 && (
                       <span
-                        className="ml-1.5 inline-block w-1.5 h-1.5 rounded-full bg-primary"
-                        aria-hidden="true"
-                      />
+                        className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-content text-[10px] font-bold tabular-nums leading-none"
+                        data-testid="filters-count-badge"
+                      >
+                        {activeFilterCount}
+                      </span>
                     )}
                   </Button>
                 </div>
+              </div>
+            )}
+
+            {/* Active Filter Chips Row */}
+            {activeChips.length > 0 && (
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                data-testid="active-filter-chips"
+                aria-label="Active filters"
+              >
+                {activeChips.map((chip) => (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    onClick={chip.onRemove}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/25 hover:bg-primary/15 transition-colors cursor-pointer touch-manipulation"
+                    aria-label={`Remove filter ${chip.label}`}
+                    data-testid={`active-chip-${chip.key}`}
+                  >
+                    <span>{chip.label}</span>
+                    <X size={12} />
+                  </button>
+                ))}
+                {activeChips.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="text-xs font-medium text-base-content/60 hover:text-base-content px-1.5 py-1 cursor-pointer touch-manipulation bg-transparent border-0"
+                  >
+                    Clear all
+                  </button>
+                )}
               </div>
             )}
 
@@ -405,13 +612,14 @@ export default function Home() {
                   <CategoryBreakdown
                     expenses={recurringFilteredExpenses}
                     filterType={filterType}
-                    selectedCategory={selectedCategory}
-                    onCategorySelect={handleCategorySelect}
+                    selectedCategories={selectedCategories}
+                    onCategoryToggle={handleToggleCategory}
+                    onClearCategories={() => setSelectedCategories([])}
                   />
                 </div>
 
-                {/* Right Column: Search & Date-Grouped Ledger */}
-                <div className="lg:col-span-7 flex flex-col gap-2.5 md:gap-3.5" data-testid="expense-list-section">
+                {/* Right Column: Search, Sort & Transaction Ledger */}
+                <div className="lg:col-span-7 flex flex-col gap-2.5 md:gap-3" data-testid="expense-list-section">
                   <div className="flex items-center justify-between gap-2 px-0.5">
                     <div className="flex items-center gap-2 min-w-0">
                       <h2 className="text-sm md:text-base font-bold m-0 text-base-content truncate tracking-tight">
@@ -421,16 +629,19 @@ export default function Home() {
                         {totalItems}
                       </span>
                     </div>
-                    {selectedCategory && (
-                      <button
-                        type="button"
-                        onClick={clearCategoryFilter}
-                        className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-lg bg-primary/10 text-primary hover:bg-primary/15 transition-colors cursor-pointer shrink-0"
-                      >
-                        {selectedCategory}
-                        <X size={12} />
-                      </button>
-                    )}
+
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value as SortOption)}
+                      aria-label="Sort transactions"
+                      className="select select-bordered h-7 min-h-7 pl-2.5 pr-7 text-xs font-medium rounded-lg bg-[var(--card-bg)] border-[var(--border-color)] text-base-content/80 w-auto shrink-0"
+                      data-testid="sort-select"
+                    >
+                      <option value="newest">Newest</option>
+                      <option value="oldest">Oldest</option>
+                      <option value="highest">Highest</option>
+                      <option value="lowest">Lowest</option>
+                    </select>
                   </div>
 
                   {/* Live Search Input */}
@@ -444,7 +655,7 @@ export default function Home() {
                       type="search"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search merchant, category, or note..."
+                      placeholder="Search merchant, category, currency, or note..."
                       aria-label="Search transactions"
                       className="w-full h-9 md:h-10 pl-9 pr-9 rounded-xl bg-[var(--card-bg)] border border-[var(--border-color)] text-base md:text-sm text-base-content placeholder:text-base-content/45 focus:outline-none focus:border-primary transition-colors"
                       data-testid="transaction-search-input"
@@ -452,9 +663,12 @@ export default function Home() {
                     {searchQuery && (
                       <button
                         type="button"
-                        onClick={() => setSearchQuery('')}
+                        onPointerDown={(e) => {
+                          e.preventDefault();
+                          setSearchQuery('');
+                        }}
                         aria-label="Clear search"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-base-content/50 hover:text-base-content hover:bg-base-200 cursor-pointer"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-base-content/50 hover:text-base-content hover:bg-base-200 cursor-pointer touch-manipulation"
                         data-testid="transaction-search-clear"
                       >
                         <X size={14} />
@@ -463,7 +677,7 @@ export default function Home() {
                   </div>
 
                   {/* Filtered Empty State vs Ledger */}
-                  {searchedExpenses.length === 0 ? (
+                  {sortedExpenses.length === 0 ? (
                     <div
                       className="flex flex-col items-center justify-center py-8 px-4 text-center bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl"
                       data-testid="search-empty-state"
@@ -485,6 +699,7 @@ export default function Home() {
                         onEdit={handleEditExpense}
                         onDelete={handleRequestDeleteById}
                         onItemClick={handleViewExpense}
+                        groupByDate={groupByDate}
                       />
                       {hasMore ? (
                         <div
@@ -584,7 +799,7 @@ export default function Home() {
           />
         </Modal>
 
-        {/* Filter Drawer */}
+        {/* Enhanced Filter & Sort Drawer */}
         <FilterDrawer
           isOpen={isFilterDrawerOpen}
           onClose={() => setIsFilterDrawerOpen(false)}
@@ -594,7 +809,23 @@ export default function Home() {
           setFilterType={setFilterType}
           recurringFilter={recurringFilter}
           setRecurringFilter={setRecurringFilter}
+          selectedCategories={selectedCategories}
+          onToggleCategory={handleToggleCategory}
+          onClearCategories={() => setSelectedCategories([])}
+          minAmount={minAmount}
+          setMinAmount={setMinAmount}
+          maxAmount={maxAmount}
+          setMaxAmount={setMaxAmount}
+          currencyFilter={currencyFilter}
+          setCurrencyFilter={setCurrencyFilter}
+          receiptFilter={receiptFilter}
+          setReceiptFilter={setReceiptFilter}
+          sortBy={sortBy}
+          setSortBy={setSortBy}
           expenses={expenses}
+          dateFilteredExpenses={dateFilteredExpenses}
+          matchingCount={totalItems}
+          matchingTotal={matchingTotal}
           paydayConfig={paydayConfig}
           onReset={handleResetFilters}
         />

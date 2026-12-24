@@ -60,7 +60,7 @@ function NavItem({ icon, label, isActive, onClick, href }: NavItemProps) {
 export default function BottomNav({ activePage, onAddClick, onBudgetClick, onScanClick }: BottomNavProps) {
     return (
         <nav
-            className="md:hidden fixed bottom-0 left-0 right-0 z-[900] flex items-stretch bg-[var(--card-bg)]/90 backdrop-blur-md border-t border-[var(--border-color)]"
+            className="md:hidden fixed bottom-0 left-0 right-0 z-[900] flex items-stretch transform-gpu bg-[var(--card-bg)]/95 backdrop-blur-md border-t border-[var(--border-color)]"
             style={{
                 height: 'calc(52px + env(safe-area-inset-bottom, 0px))',
                 paddingBottom: 'env(safe-area-inset-bottom, 0px)',
