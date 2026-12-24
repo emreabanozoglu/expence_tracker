@@ -27,7 +27,7 @@ export default function ExpenseList({ expenses, onEdit, onDelete, onItemClick }:
     }
 
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1 md:gap-3">
             {expenses.map((expense) => (
                 <ExpenseItem
                     key={expense.id}

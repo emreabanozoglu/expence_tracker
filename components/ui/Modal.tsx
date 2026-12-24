@@ -63,7 +63,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' }:
     return (
         <div className="modal modal-open modal-middle bg-black/60 backdrop-blur-sm z-[2000]" onClick={onClose}>
             <div
-                className={`modal-box relative ${sizeClasses[size]} bg-[var(--card-bg)] p-4 md:p-6 max-h-[85vh] overflow-y-auto !overflow-x-visible`}
+                className={`modal-box relative w-[calc(100%-1.5rem)] md:w-full ${sizeClasses[size]} bg-[var(--card-bg)] p-3.5 md:p-6 max-h-[90dvh] md:max-h-[85dvh] rounded-2xl overflow-y-auto !overflow-x-visible`}
                 onClick={(e) => e.stopPropagation()}
             >
                 <button
@@ -71,12 +71,12 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' }:
                     onClick={onClose}
                     aria-label="Close modal"
                 >
-                    <X size={20} />
+                    <X size={18} />
                 </button>
 
-                <h3 className="font-bold text-xl mb-4 pr-8">{title}</h3>
+                <h3 className="font-bold text-base md:text-xl mb-2.5 md:mb-4 pr-8">{title}</h3>
 
-                <div className="pt-2">
+                <div className="pt-1 md:pt-2">
                     {children}
                 </div>
             </div>

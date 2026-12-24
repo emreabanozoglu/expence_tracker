@@ -86,45 +86,45 @@ export default function RecurringTransactionsList() {
 
     return (
         <>
-            <div className="flex flex-wrap gap-4 mb-6">
-                <div className="bg-base-100 border border-base-200 p-4 rounded-xl flex-1 min-w-[150px] flex flex-col items-center justify-center shadow-sm">
-                    <span className="text-2xl font-bold mb-1 block text-base-content">{totalIncome}</span>
-                    <span className="text-lg font-bold mb-1 block text-success">
+            <div className="grid grid-cols-2 gap-2.5 md:gap-4 mb-4 md:mb-6">
+                <div className="bg-base-100 border border-base-200 p-3 md:p-4 rounded-xl flex flex-col items-center justify-center shadow-sm">
+                    <span className="text-lg md:text-2xl font-bold mb-0.5 md:mb-1 block text-base-content">{totalIncome}</span>
+                    <span className="text-sm md:text-lg font-bold mb-0.5 md:mb-1 block text-success">
                         {formatCurrency(totalIncomeValue, settings.currencySymbol)}
                     </span>
-                    <span className="text-sm text-base-content/60 font-medium text-center">Total Recurring Incomes</span>
+                    <span className="text-[11px] md:text-sm text-base-content/60 font-medium text-center">Recurring Incomes</span>
                 </div>
-                <div className="bg-base-100 border border-base-200 p-4 rounded-xl flex-1 min-w-[150px] flex flex-col items-center justify-center shadow-sm">
-                    <span className="text-2xl font-bold mb-1 block text-base-content">{totalExpense}</span>
-                    <span className="text-lg font-bold mb-1 block text-error">
+                <div className="bg-base-100 border border-base-200 p-3 md:p-4 rounded-xl flex flex-col items-center justify-center shadow-sm">
+                    <span className="text-lg md:text-2xl font-bold mb-0.5 md:mb-1 block text-base-content">{totalExpense}</span>
+                    <span className="text-sm md:text-lg font-bold mb-0.5 md:mb-1 block text-error">
                         {formatCurrency(totalExpenseValue, settings.currencySymbol)}
                     </span>
-                    <span className="text-sm text-base-content/60 font-medium text-center">Total Recurring Expenses</span>
+                    <span className="text-[11px] md:text-sm text-base-content/60 font-medium text-center">Recurring Expenses</span>
                 </div>
             </div>
 
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2 md:gap-4">
                 {recurringTransactions.map(transaction => (
-                    <div key={transaction.id} className="bg-base-100 border border-base-200 rounded-xl p-4 flex justify-between items-center transition-all hover:-translate-y-0.5 hover:shadow-md" data-testid="recurring-item">
-                        <div className="flex-1">
-                            <div className="flex justify-between items-center mb-2 pr-4">
-                                <span className="font-semibold text-base text-base-content">{transaction.category}</span>
-                                <span className={`font-bold text-base ${transaction.type === 'income' ? 'text-success' : 'text-error'}`}>
+                    <div key={transaction.id} className="bg-base-100 border border-base-200 rounded-xl p-3 md:p-4 flex justify-between items-center gap-2 transition-all hover:-translate-y-0.5 hover:shadow-md" data-testid="recurring-item">
+                        <div className="flex-1 min-w-0">
+                            <div className="flex justify-between items-center mb-1 md:mb-2 pr-1 md:pr-4 gap-2">
+                                <span className="font-semibold text-sm md:text-base text-base-content truncate">{transaction.category}</span>
+                                <span className={`font-bold text-sm md:text-base whitespace-nowrap ${transaction.type === 'income' ? 'text-success' : 'text-error'}`}>
                                     {transaction.type === 'income' ? '+' : '-'}
                                     {formatCurrency(transaction.amount, settings.currencySymbol)}
                                 </span>
                             </div>
-                            <div className="flex gap-4 mb-1">
-                                <span className="flex items-center gap-1 text-xs text-base-content/60 capitalize">
-                                    <Repeat size={14} /> {transaction.frequency}
+                            <div className="flex flex-wrap gap-x-3 gap-y-0.5 mb-0.5 md:mb-1">
+                                <span className="flex items-center gap-1 text-[11px] md:text-xs text-base-content/60 capitalize">
+                                    <Repeat size={12} /> {transaction.frequency}
                                 </span>
-                                <span className="flex items-center gap-1 text-xs text-base-content/60 capitalize">
-                                    <Calendar size={14} /> Next: {formatDateDynamic(transaction.next_run, settings.dateFormat)}
+                                <span className="flex items-center gap-1 text-[11px] md:text-xs text-base-content/60 capitalize">
+                                    <Calendar size={12} /> Next: {formatDateDynamic(transaction.next_run, settings.dateFormat)}
                                 </span>
                             </div>
                             {transaction.payday_rule && (
-                                <span className="inline-flex items-center gap-1 text-xs font-medium text-primary bg-primary/10 rounded-md px-2 py-0.5 mt-1">
-                                    <Wallet size={12} />
+                                <span className="inline-flex items-center gap-1 text-[11px] md:text-xs font-medium text-primary bg-primary/10 rounded-md px-2 py-0.5 mt-1">
+                                    <Wallet size={11} />
                                     Salary cycle: {describePaydayConfig({
                                         rule: transaction.payday_rule,
                                         dayOfMonth: transaction.payday_day_of_month ?? undefined,
@@ -132,23 +132,23 @@ export default function RecurringTransactionsList() {
                                 </span>
                             )}
                             {transaction.description && (
-                                <div className="italic text-sm text-base-content/60 mt-1">{transaction.description}</div>
+                                <div className="italic text-xs md:text-sm text-base-content/60 mt-0.5 md:mt-1 truncate">{transaction.description}</div>
                             )}
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-0.5 md:gap-2 shrink-0">
                             <button
-                                className="btn btn-ghost btn-sm btn-square text-base-content/60 hover:text-primary hover:bg-base-200"
+                                className="btn btn-ghost btn-xs md:btn-sm btn-square h-7 w-7 min-h-0 md:h-8 md:w-8 text-base-content/60 hover:text-primary hover:bg-base-200"
                                 onClick={() => handleEdit(transaction)}
                                 aria-label="Edit recurring transaction"
                             >
-                                <Edit2 size={18} />
+                                <Edit2 className="w-3.5 h-3.5 md:w-[18px] md:h-[18px]" />
                             </button>
                             <button
-                                className="btn btn-ghost btn-sm btn-square text-base-content/60 hover:text-error hover:bg-error/10"
+                                className="btn btn-ghost btn-xs md:btn-sm btn-square h-7 w-7 min-h-0 md:h-8 md:w-8 text-base-content/60 hover:text-error hover:bg-error/10"
                                 onClick={() => deleteTransaction(transaction.id)}
                                 aria-label="Delete recurring transaction"
                             >
-                                <Trash2 size={18} />
+                                <Trash2 className="w-3.5 h-3.5 md:w-[18px] md:h-[18px]" />
                             </button>
                         </div>
                     </div>

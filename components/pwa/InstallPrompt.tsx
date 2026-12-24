@@ -62,16 +62,16 @@ export default function InstallPrompt() {
     }
 
     return (
-        <div className="mb-8">
-            <label className="block mb-3 text-sm uppercase tracking-wider text-base-content/60 font-semibold">App Installation</label>
-            <div className="flex items-center justify-between gap-4 p-6 bg-base-100 border border-base-200 rounded-xl">
-                <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary-focus flex items-center justify-center text-primary-content shrink-0 shadow-sm">
-                        <Download size={24} />
+        <div className="mb-4 md:mb-8">
+            <label className="block mb-2 md:mb-3 text-xs md:text-sm uppercase tracking-wider text-base-content/60 font-semibold">App Installation</label>
+            <div className="flex items-center justify-between gap-3 md:gap-4 p-3.5 md:p-6 bg-base-100 border border-base-200 rounded-xl">
+                <div className="flex items-center gap-3 md:gap-4">
+                    <div className="w-9 h-9 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-primary to-primary-focus flex items-center justify-center text-primary-content shrink-0 shadow-sm">
+                        <Download size={18} className="md:w-6 md:h-6" />
                     </div>
                     <div className="flex flex-col">
-                        <h3 className="text-base font-semibold m-0 mb-1 text-base-content">Install App</h3>
-                        <p className="m-0 text-sm text-base-content/60">Get the best experience</p>
+                        <h3 className="text-sm md:text-base font-semibold m-0 mb-0.5 md:mb-1 text-base-content">Install App</h3>
+                        <p className="m-0 text-xs md:text-sm text-base-content/60">Get the best experience</p>
                     </div>
                 </div>
 

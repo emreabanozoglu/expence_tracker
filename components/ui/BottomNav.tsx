@@ -58,22 +58,24 @@ export default function BottomNav({ activePage, onAddClick, onBudgetClick, onSca
                 background: 'var(--card-bg)',
                 borderTop: '1px solid var(--border)',
                 boxShadow: '0 -4px 20px rgba(0,0,0,0.08)',
-                height: 'calc(60px + env(safe-area-inset-bottom))',
-                paddingBottom: 'env(safe-area-inset-bottom)',
+                height: 'calc(52px + env(safe-area-inset-bottom, 0px))',
+                paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+                paddingLeft: 'env(safe-area-inset-left, 0px)',
+                paddingRight: 'env(safe-area-inset-right, 0px)',
             }}
             aria-label="Mobile navigation"
         >
             {/* 1 — Dashboard */}
             <NavItem
                 href="/dashboard"
-                icon={<LayoutDashboard size={22} />}
+                icon={<LayoutDashboard size={18} />}
                 label="Dashboard"
                 isActive={activePage === 'dashboard'}
             />
 
             {/* 2 — Budget */}
             <NavItem
-                icon={<Target size={22} />}
+                icon={<Target size={18} />}
                 label="Budget"
                 onClick={onBudgetClick}
             />
@@ -84,21 +86,21 @@ export default function BottomNav({ activePage, onAddClick, onBudgetClick, onSca
                     className="flex items-center justify-center rounded-full border-none outline-none cursor-pointer active:scale-90 transition-transform duration-150"
                     style={{
                         background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-focus, var(--color-primary)))',
-                        boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
-                        width: '48px',
-                        height: '48px',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.22)',
+                        width: '38px',
+                        height: '38px',
                     }}
                     onTap={onAddClick}
                     aria-label="Add Transaction"
                     data-testid="bottom-nav-add-button"
                 >
-                    <Plus size={24} className="text-primary-content" />
+                    <Plus size={20} className="text-primary-content" />
                 </TouchButton>
             </div>
 
             {/* 4 — Scan */}
             <NavItem
-                icon={<ScanLine size={22} />}
+                icon={<ScanLine size={18} />}
                 label="Scan"
                 onClick={onScanClick}
                 href={onScanClick ? undefined : '/dashboard?scan=1'}
@@ -107,7 +109,7 @@ export default function BottomNav({ activePage, onAddClick, onBudgetClick, onSca
             {/* 5 — Settings */}
             <NavItem
                 href="/settings"
-                icon={<Settings size={22} />}
+                icon={<Settings size={18} />}
                 label="Settings"
                 isActive={activePage === 'settings'}
             />

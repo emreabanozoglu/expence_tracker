@@ -52,13 +52,13 @@ export default function CategoryForm({ category, onSubmit, onCancel }: CategoryF
     };
 
     return (
-        <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
-            <div className="flex flex-col gap-2">
+        <form className="flex flex-col gap-3.5 md:gap-6" onSubmit={handleSubmit}>
+            <div className="flex flex-col gap-1.5 md:gap-2">
                 <div className="flex bg-base-200 p-1 rounded-lg gap-1 border border-base-300">
                     <button
                         type="button"
                         className={`
-                            flex-1 py-2 rounded-md text-sm font-medium transition-all
+                            flex-1 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-all
                             ${type === 'expense'
                                 ? 'bg-base-100 text-error shadow-sm font-bold'
                                 : 'text-base-content/60 hover:bg-base-100/50 hover:text-base-content'
@@ -71,7 +71,7 @@ export default function CategoryForm({ category, onSubmit, onCancel }: CategoryF
                     <button
                         type="button"
                         className={`
-                            flex-1 py-2 rounded-md text-sm font-medium transition-all
+                            flex-1 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-all
                             ${type === 'income'
                                 ? 'bg-base-100 text-success shadow-sm font-bold'
                                 : 'text-base-content/60 hover:bg-base-100/50 hover:text-base-content'
@@ -84,8 +84,8 @@ export default function CategoryForm({ category, onSubmit, onCancel }: CategoryF
                 </div>
             </div>
 
-            <div className="flex flex-col gap-2">
-                <label htmlFor="category-name" className="text-sm font-bold text-base-content">
+            <div className="flex flex-col gap-1.5 md:gap-2">
+                <label htmlFor="category-name" className="text-xs md:text-sm font-bold text-base-content">
                     Category Name
                 </label>
                 <Input
@@ -102,18 +102,18 @@ export default function CategoryForm({ category, onSubmit, onCancel }: CategoryF
                 />
             </div>
 
-            <div className="flex flex-col gap-2">
-                <label className="text-sm font-bold text-base-content">Icon</label>
-                <div className="grid grid-cols-8 gap-2">
+            <div className="flex flex-col gap-1.5 md:gap-2">
+                <label className="text-xs md:text-sm font-bold text-base-content">Icon</label>
+                <div className="grid grid-cols-8 gap-1.5 md:gap-2">
                     {EMOJI_OPTIONS.map((emoji) => (
                         <button
                             key={emoji}
                             type="button"
                             className={`
-                                aspect-square flex items-center justify-center text-2xl rounded-xl transition-all
+                                aspect-square flex items-center justify-center text-lg md:text-2xl rounded-lg md:rounded-xl transition-all
                                 border-2 
                                 ${icon === emoji
-                                    ? 'border-primary bg-primary/10 scale-110 shadow-sm'
+                                    ? 'border-primary bg-primary/10 scale-105 md:scale-110 shadow-sm'
                                     : 'border-base-200 bg-base-100 hover:border-primary/50 hover:scale-105'
                                 }
                             `}
@@ -125,9 +125,9 @@ export default function CategoryForm({ category, onSubmit, onCancel }: CategoryF
                 </div>
             </div>
 
-            <div className="flex flex-col gap-2">
-                <label className="text-sm font-bold text-base-content">Color</label>
-                <div className="grid grid-cols-10 gap-2">
+            <div className="flex flex-col gap-1.5 md:gap-2">
+                <label className="text-xs md:text-sm font-bold text-base-content">Color</label>
+                <div className="grid grid-cols-10 gap-1.5 md:gap-2">
                     {COLOR_OPTIONS.map((colorOption) => (
                         <button
                             key={colorOption}
@@ -147,22 +147,22 @@ export default function CategoryForm({ category, onSubmit, onCancel }: CategoryF
                 </div>
             </div>
 
-            <div className="flex items-center gap-4 p-4 bg-base-200/50 rounded-xl border border-base-200 mt-2">
-                <span className="text-sm font-medium text-base-content/60">Preview:</span>
+            <div className="flex items-center gap-3 md:gap-4 p-2.5 md:p-4 bg-base-200/50 rounded-xl border border-base-200 mt-1 md:mt-2">
+                <span className="text-xs md:text-sm font-medium text-base-content/60">Preview:</span>
                 <div
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-white shadow-sm"
+                    className="flex items-center gap-2 px-2.5 py-1 md:px-3 md:py-1.5 rounded-lg text-white shadow-sm"
                     style={{ backgroundColor: color }}
                 >
-                    <span className="text-lg leading-none">{icon}</span>
-                    <span className="font-bold text-sm">{name || 'Category Name'}</span>
+                    <span className="text-base md:text-lg leading-none">{icon}</span>
+                    <span className="font-bold text-xs md:text-sm">{name || 'Category Name'}</span>
                 </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-base-200">
-                <Button type="button" variant="ghost" onClick={onCancel} data-testid="cancel-category-button">
+            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-base-200 md:flex md:justify-end md:gap-3 md:pt-4">
+                <Button type="button" variant="ghost" onClick={onCancel} className="w-full md:w-auto" data-testid="cancel-category-button">
                     Cancel
                 </Button>
-                <Button type="submit" variant="primary" data-testid="submit-category-button">
+                <Button type="submit" variant="primary" className="w-full md:w-auto" data-testid="submit-category-button">
                     {category ? 'Update Category' : 'Add Category'}
                 </Button>
             </div>

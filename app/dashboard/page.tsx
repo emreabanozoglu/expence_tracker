@@ -190,11 +190,11 @@ export default function Home() {
   return (
     <ProtectedRoute>
       <div className="min-h-screen flex flex-col bg-base-100">
-        <header className="bg-base-100/80 backdrop-blur-md border-b border-base-200 py-4 sticky top-0 z-50">
-          <div className="w-full max-w-6xl mx-auto px-4 md:px-8 flex justify-between items-center gap-4">
-            <div className="flex items-center gap-3">
-              <Image src="/logo.png" alt="Bibudget Logo" width={32} height={32} className="text-primary" priority />
-              <h1 className="text-2xl font-bold m-0 text-transparent bg-clip-text bg-gradient-to-br from-primary to-primary-focus">Bibudget</h1>
+        <header className="bg-base-100/80 backdrop-blur-md border-b border-base-200 py-2 md:py-4 sticky top-0 z-50">
+          <div className="w-full max-w-6xl mx-auto px-3 md:px-8 flex justify-between items-center gap-3 md:gap-4">
+            <div className="flex items-center gap-2 md:gap-3">
+              <Image src="/logo.png" alt="Bibudget Logo" width={32} height={32} className="w-6 h-6 md:w-8 md:h-8 text-primary" priority />
+              <h1 className="text-lg md:text-2xl font-bold m-0 text-transparent bg-clip-text bg-gradient-to-br from-primary to-primary-focus">Bibudget</h1>
             </div>
 
 
@@ -225,40 +225,41 @@ export default function Home() {
 
 
 
-        <main className="flex-1 py-8 pb-24 md:pb-8" style={{ paddingBottom: 'calc(80px + env(safe-area-inset-bottom))' }}>
-          <div className="w-full max-w-6xl mx-auto px-4 md:px-8 flex flex-col gap-8">
+        <main className="flex-1 py-3 md:py-8" style={{ paddingBottom: 'calc(64px + env(safe-area-inset-bottom, 0px))' }}>
+          <div className="w-full max-w-6xl mx-auto px-3 md:px-8 flex flex-col gap-3.5 md:gap-8">
 
             {/* Filter Controls Row */}
             {expenses.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-4 bg-[var(--card-bg)] p-4 rounded-2xl shadow-sm border border-base-content/5 mb-6">
-                 <div className="flex items-center gap-3">
-                   <h2 className="text-xl font-bold m-0 text-base-content">
+              <div className="flex flex-wrap items-center justify-between gap-2 md:gap-4 bg-[var(--card-bg)] px-3 py-2 md:p-4 rounded-xl md:rounded-2xl shadow-sm border border-base-content/5 mb-0">
+                 <div className="flex items-center gap-2 md:gap-3">
+                   <h2 className="text-base md:text-xl font-bold m-0 text-base-content">
                      Overview
                    </h2>
                  </div>
                  
-                 <div className="flex gap-3">
+                 <div className="flex items-center gap-1.5 md:gap-3">
                     {(filterType !== 'all' || dateRange !== 'currentCycle' || recurringFilter !== 'all' || selectedCategory) && (
-                      <Button variant="ghost" size="sm" onClick={handleResetFilters} className="text-xs h-10 hidden md:flex text-base-content/70 hover:text-base-content">
-                        Clear all filters
+                      <Button variant="ghost" size="sm" onClick={handleResetFilters} className="text-xs h-8 px-2 md:h-10 md:px-3 text-base-content/70 hover:text-base-content">
+                        <span className="md:hidden">Reset</span>
+                        <span className="hidden md:inline">Clear all filters</span>
                       </Button>
                     )}
                     <Button 
                       variant="ghost" 
                       size="sm" 
                       onClick={() => setIsFilterDrawerOpen(true)} 
-                      className={`relative h-10 px-4 rounded-xl transition-all border border-base-content/10 ${
+                      className={`relative h-8 md:h-10 px-2.5 md:px-4 text-xs md:text-sm rounded-lg md:rounded-xl transition-all border border-base-content/10 ${
                         (filterType !== 'all' || dateRange !== 'currentCycle' || recurringFilter !== 'all') 
                           ? 'bg-primary/5 text-primary border-primary/20 hover:bg-primary/10' 
                           : 'hover:bg-base-200'
                       }`}
                     >
-                      <Filter size={16} className="mr-2" />
+                      <Filter size={14} className="mr-1.5 md:mr-2 md:w-4 md:h-4" />
                       Filters
                       {(filterType !== 'all' || dateRange !== 'currentCycle' || recurringFilter !== 'all') && (
-                         <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                         <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5 md:h-3 md:w-3">
                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                           <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                           <span className="relative inline-flex rounded-full h-2.5 w-2.5 md:h-3 md:w-3 bg-primary"></span>
                          </span>
                       )}
                     </Button>
@@ -268,23 +269,23 @@ export default function Home() {
 
             {/* Empty State */}
             {dateFilteredExpenses.length === 0 && (
-              <div data-testid="empty-state" className="flex flex-col items-center justify-center py-12 px-6 text-center text-base-content/60 bg-base-100 border border-base-200 rounded-xl mt-3">
-                <div className="bg-base-200 p-4 rounded-full mb-4">
-                  <Inbox size={32} strokeWidth={1.5} />
+              <div data-testid="empty-state" className="flex flex-col items-center justify-center py-8 px-4 md:py-12 md:px-6 text-center text-base-content/60 bg-base-100 border border-base-200 rounded-xl mt-2 md:mt-3">
+                <div className="bg-base-200 p-3 md:p-4 rounded-full mb-3 md:mb-4">
+                  <Inbox className="w-6 h-6 md:w-8 md:h-8" strokeWidth={1.5} />
                 </div>
-                <h3 className="text-lg font-semibold text-base-content mb-2">
+                <h3 className="text-base md:text-lg font-semibold text-base-content mb-1.5 md:mb-2">
                   No transactions found
                 </h3>
-                <p className="max-w-xs mx-auto mb-6">
+                <p className="text-xs md:text-base max-w-xs mx-auto mb-4 md:mb-6">
                   There are no transactions for this period. Try selecting a different date range or add a new transaction.
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-3">
+                <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3">
                   <Button variant="secondary" onClick={() => setIsScanModalOpen(true)} data-testid="scan-bill-button-empty">
-                    <ScanLine size={18} className="mr-2" />
+                    <ScanLine size={16} className="mr-1.5 md:mr-2 md:w-[18px] md:h-[18px]" />
                     Scan Bill
                   </Button>
                   <Button variant="primary" onClick={handleAddExpense} data-testid="add-expense-button-empty">
-                    <Plus size={18} className="mr-2" />
+                    <Plus size={16} className="mr-1.5 md:mr-2 md:w-[18px] md:h-[18px]" />
                     Add Transaction
                   </Button>
                 </div>
@@ -294,8 +295,8 @@ export default function Home() {
             {/* Breakdown Section */}
             {dateFilteredExpenses.length > 0 && (
               <>
-                <div className="grid grid-cols-1 gap-8">
-                  <div className="min-h-[300px] md:min-h-[400px]" data-testid="category-chart">
+                <div className="grid grid-cols-1 gap-3.5 md:gap-8">
+                  <div className="min-h-0 md:min-h-[400px]" data-testid="category-chart">
                     <CategoryBreakdown
                       expenses={recurringFilteredExpenses}
                       filterType={filterType}
@@ -305,14 +306,14 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-6" data-testid="expense-list-section">
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-bold m-0 text-base-content">
+                <div className="flex flex-col gap-2.5 md:gap-6" data-testid="expense-list-section">
+                  <div className="flex items-center justify-between mb-1 md:mb-4">
+                    <h2 className="text-base md:text-2xl font-bold m-0 text-base-content">
                       {getDateRangeLabel(dateRange, paydayConfig)}
                     </h2>
                     {selectedCategory && (
-                      <Button variant="ghost" size="sm" onClick={clearCategoryFilter} className="text-xs h-8">
-                        {selectedCategory} <X size={14} className="ml-1.5" />
+                      <Button variant="ghost" size="sm" onClick={clearCategoryFilter} className="text-xs h-7 md:h-8 px-2">
+                        {selectedCategory} <X size={13} className="ml-1" />
                       </Button>
                     )}
                   </div>

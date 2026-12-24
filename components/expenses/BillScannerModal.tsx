@@ -746,12 +746,12 @@ export default function BillScannerModal({
             size={mode === 'statement' && (step === 'review' || step === 'summary') ? 'lg' : 'md'}
         >
             {step === 'upload' && (
-                <div className="flex flex-col gap-5">
+                <div className="flex flex-col gap-3 md:gap-5">
                     {/* Mode Switcher */}
                     <div className="flex p-1 bg-base-200 rounded-xl gap-1 border border-base-300">
                         <button
                             type="button"
-                            className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all ${
+                            className={`flex-1 flex items-center justify-center gap-1.5 md:gap-2 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all ${
                                 mode === 'single'
                                     ? 'bg-base-100 text-primary shadow-sm font-semibold'
                                     : 'text-base-content/60 hover:text-base-content'
@@ -762,12 +762,12 @@ export default function BillScannerModal({
                             }}
                             data-testid="scan-mode-single"
                         >
-                            <Receipt size={16} />
+                            <Receipt size={15} />
                             Single Bill
                         </button>
                         <button
                             type="button"
-                            className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all ${
+                            className={`flex-1 flex items-center justify-center gap-1.5 md:gap-2 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all ${
                                 mode === 'statement'
                                     ? 'bg-base-100 text-primary shadow-sm font-semibold'
                                     : 'text-base-content/60 hover:text-base-content'
@@ -778,21 +778,21 @@ export default function BillScannerModal({
                             }}
                             data-testid="scan-mode-statement"
                         >
-                            <CreditCard size={16} />
+                            <CreditCard size={15} />
                             Card Statement
                         </button>
                     </div>
 
                     {error && (
-                        <div className="alert alert-error text-sm py-3" role="alert">
-                            <AlertTriangle size={18} className="shrink-0" />
+                        <div className="alert alert-error text-xs md:text-sm py-2 md:py-3" role="alert">
+                            <AlertTriangle size={16} className="shrink-0" />
                             <span>{error}</span>
                         </div>
                     )}
 
                     {/* Drag & drop / Click to upload */}
                     <div
-                        className={`flex flex-col items-center justify-center gap-3 p-8 rounded-2xl border-2 border-dashed cursor-pointer transition-all text-center ${
+                        className={`flex flex-col items-center justify-center gap-2 md:gap-3 p-5 md:p-8 rounded-xl md:rounded-2xl border-2 border-dashed cursor-pointer transition-all text-center ${
                             isDragging
                                 ? 'border-primary bg-primary/10 scale-[1.01]'
                                 : 'border-base-300 bg-base-200/40 hover:border-primary/60 hover:bg-base-200/70'
@@ -814,22 +814,22 @@ export default function BillScannerModal({
                         }}
                         data-testid="bill-dropzone"
                     >
-                        <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-                            <Upload size={26} />
+                        <div className="w-11 h-11 md:w-14 md:h-14 rounded-xl md:rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                            <Upload className="w-5 h-5 md:w-[26px] md:h-[26px]" />
                         </div>
                         <div>
-                            <p className="font-semibold text-base-content m-0">
+                            <p className="text-sm md:text-base font-semibold text-base-content m-0">
                                 {mode === 'statement'
                                     ? 'Drop credit card statement PDF or screenshots'
                                     : 'Drop a bill screenshot or click to upload'}
                             </p>
-                            <p className="text-sm text-base-content/60 mt-1 mb-0">
+                            <p className="text-xs md:text-sm text-base-content/60 mt-1 mb-0">
                                 {mode === 'statement'
                                     ? 'Up to 6 pages (PDF, PNG, JPEG, WebP) — extracts all purchases & skips payments'
                                     : 'Supports PNG, JPEG, WebP, HEIC, or PDF'}
                             </p>
                         </div>
-                        <div className="inline-flex items-center gap-1.5 text-xs text-base-content/60 bg-base-100 border border-base-300 px-3 py-1.5 rounded-full mt-1">
+                        <div className="hidden sm:inline-flex items-center gap-1.5 text-xs text-base-content/60 bg-base-100 border border-base-300 px-3 py-1.5 rounded-full mt-1">
                             <Clipboard size={12} />
                             Tip: Press Cmd+V / Ctrl+V to paste a screenshot
                         </div>
@@ -868,12 +868,12 @@ export default function BillScannerModal({
                                 Take Photo
                             </Button>
 
-                            <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-base-200/40 border border-base-200">
+                            <div className="flex items-center justify-between gap-3 md:gap-4 p-3 md:p-4 rounded-xl bg-base-200/40 border border-base-200">
                                 <div>
-                                    <p className="text-sm font-semibold text-base-content m-0">
+                                    <p className="text-xs md:text-sm font-semibold text-base-content m-0">
                                         Auto-save without review
                                     </p>
-                                    <p className="text-xs text-base-content/60 mt-0.5 mb-0">
+                                    <p className="text-[11px] md:text-xs text-base-content/60 mt-0.5 mb-0">
                                         Saves directly after scanning (pauses for review only if currency conversion fails).
                                     </p>
                                 </div>
@@ -892,9 +892,9 @@ export default function BillScannerModal({
             )}
 
             {step === 'analyzing' && (
-                <div className="flex flex-col items-center justify-center gap-5 py-8 text-center">
+                <div className="flex flex-col items-center justify-center gap-3 md:gap-5 py-5 md:py-8 text-center">
                     {previewUrl ? (
-                        <div className="relative w-32 h-32 rounded-xl overflow-hidden border border-base-300 shadow-sm">
+                        <div className="relative w-24 h-24 md:w-32 md:h-32 rounded-xl overflow-hidden border border-base-300 shadow-sm">
                             <img
                                 src={previewUrl}
                                 alt="Selected preview"
@@ -905,19 +905,19 @@ export default function BillScannerModal({
                             </div>
                         </div>
                     ) : (
-                        <div className="w-20 h-20 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                        <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
                             <span className="loading loading-spinner loading-lg"></span>
                         </div>
                     )}
 
                     <div className="flex flex-col items-center gap-1">
-                        <p className="font-semibold text-base-content flex items-center gap-2 m-0">
-                            <Sparkles size={16} className="text-primary" />
+                        <p className="text-sm md:text-base font-semibold text-base-content flex items-center gap-2 m-0">
+                            <Sparkles size={15} className="text-primary" />
                             {mode === 'statement'
                                 ? 'Reading statement transactions with Gemini Flash...'
                                 : 'Reading bill with Gemini Flash...'}
                         </p>
-                        <p className="text-sm text-base-content/60 m-0">
+                        <p className="text-xs md:text-sm text-base-content/60 m-0">
                             {mode === 'statement'
                                 ? 'Extracting purchases, skipping payments & converting currencies'
                                 : 'Extracting amount, date, merchant, and category'}
@@ -927,25 +927,25 @@ export default function BillScannerModal({
             )}
 
             {step === 'review' && mode === 'single' && scannedData && (
-                <div className="flex flex-col gap-4">
-                    <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-base-200/50 border border-base-200">
-                        <div className="flex items-center gap-3 min-w-0">
+                <div className="flex flex-col gap-2.5 md:gap-4">
+                    <div className="flex items-center justify-between gap-2 md:gap-3 p-2.5 md:p-3 rounded-xl bg-base-200/50 border border-base-200">
+                        <div className="flex items-center gap-2.5 md:gap-3 min-w-0">
                             {previewUrl ? (
                                 <img
                                     src={previewUrl}
                                     alt="Scanned bill thumbnail"
-                                    className="w-12 h-12 rounded-lg object-cover border border-base-300 shrink-0"
+                                    className="w-10 h-10 md:w-12 md:h-12 rounded-lg object-cover border border-base-300 shrink-0"
                                 />
                             ) : (
-                                <div className="w-12 h-12 rounded-lg bg-base-100 border border-base-300 flex items-center justify-center shrink-0 text-base-content/60">
-                                    <FileText size={20} />
+                                <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-base-100 border border-base-300 flex items-center justify-center shrink-0 text-base-content/60">
+                                    <FileText size={18} />
                                 </div>
                             )}
                             <div className="min-w-0">
-                                <p className="text-sm font-medium text-base-content truncate m-0">
+                                <p className="text-xs md:text-sm font-medium text-base-content truncate m-0">
                                     {previewFileName}
                                 </p>
-                                <p className="text-xs text-base-content/60 m-0">
+                                <p className="text-[11px] md:text-xs text-base-content/60 m-0">
                                     Pre-filled by Gemini Flash — edit if needed
                                 </p>
                             </div>
@@ -965,7 +965,7 @@ export default function BillScannerModal({
                     {scannedData.originalAmount != null &&
                         scannedData.originalCurrency &&
                         !scannedData.conversionFailed && (
-                            <div className="alert alert-info text-sm py-2.5" role="status">
+                            <div className="alert alert-info text-xs md:text-sm py-2" role="status">
                                 <span>
                                     Converted{' '}
                                     <strong>
@@ -987,8 +987,8 @@ export default function BillScannerModal({
                         )}
 
                     {scannedData.notes && (
-                        <div className="alert alert-warning text-sm py-2.5" role="status">
-                            <AlertTriangle size={16} className="shrink-0" />
+                        <div className="alert alert-warning text-xs md:text-sm py-2" role="status">
+                            <AlertTriangle size={15} className="shrink-0" />
                             <span>{scannedData.notes}</span>
                         </div>
                     )}
@@ -1011,26 +1011,26 @@ export default function BillScannerModal({
             )}
 
             {step === 'review' && mode === 'statement' && statementMeta && (
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2.5 md:gap-4">
                     {/* Header / Summary */}
-                    <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-base-200/50 border border-base-200">
-                        <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center justify-between gap-2 md:gap-3 p-2.5 md:p-3 rounded-xl bg-base-200/50 border border-base-200">
+                        <div className="flex items-center gap-2.5 md:gap-3 min-w-0">
                             {previewUrl ? (
                                 <img
                                     src={previewUrl}
                                     alt="Statement thumbnail"
-                                    className="w-12 h-12 rounded-lg object-cover border border-base-300 shrink-0"
+                                    className="w-10 h-10 md:w-12 md:h-12 rounded-lg object-cover border border-base-300 shrink-0"
                                 />
                             ) : (
-                                <div className="w-12 h-12 rounded-lg bg-base-100 border border-base-300 flex items-center justify-center shrink-0 text-base-content/60">
-                                    <FileText size={20} />
+                                <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-base-100 border border-base-300 flex items-center justify-center shrink-0 text-base-content/60">
+                                    <FileText size={18} />
                                 </div>
                             )}
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold text-base-content truncate m-0">
+                                <p className="text-xs md:text-sm font-semibold text-base-content truncate m-0">
                                     {statementMeta.cardName || previewFileName}
                                 </p>
-                                <p className="text-xs text-base-content/60 m-0">
+                                <p className="text-[11px] md:text-xs text-base-content/60 m-0">
                                     Found {statementRows.length} spending transactions (
                                     {formatOriginalAmount(statementMeta.extractedOriginalTotal)}{' '}
                                     {statementMeta.statementCurrency})
@@ -1052,11 +1052,11 @@ export default function BillScannerModal({
                     {/* Checksum banner */}
                     {statementMatchesTotal === true && (
                         <div
-                            className="alert alert-success text-sm py-2.5"
+                            className="alert alert-success text-xs md:text-sm py-2"
                             role="status"
                             data-testid="statement-checksum-match"
                         >
-                            <CheckCircle2 size={16} className="shrink-0" />
+                            <CheckCircle2 size={15} className="shrink-0" />
                             <span>
                                 Matches statement total:{' '}
                                 <strong>
@@ -1068,11 +1068,11 @@ export default function BillScannerModal({
                     )}
                     {statementMatchesTotal === false && (
                         <div
-                            className="alert alert-warning text-sm py-2.5"
+                            className="alert alert-warning text-xs md:text-sm py-2"
                             role="status"
                             data-testid="statement-checksum-mismatch"
                         >
-                            <AlertTriangle size={16} className="shrink-0" />
+                            <AlertTriangle size={15} className="shrink-0" />
                             <span>
                                 Extracted{' '}
                                 <strong>
@@ -1143,7 +1143,7 @@ export default function BillScannerModal({
 
                     {/* Scrollable Editable List */}
                     <div
-                        className="flex flex-col gap-2 max-h-[42vh] overflow-y-auto pr-1"
+                        className="flex flex-col gap-1.5 md:gap-2 max-h-[44dvh] overflow-y-auto pr-1"
                         data-testid="statement-rows-list"
                     >
                         {statementRows.map((row) => {
@@ -1152,7 +1152,7 @@ export default function BillScannerModal({
                             return (
                                 <div
                                     key={row.id}
-                                    className={`flex flex-col gap-2 p-3 rounded-xl border transition-colors ${
+                                    className={`flex flex-col gap-1.5 md:gap-2 p-2 md:p-3 rounded-xl border transition-colors ${
                                         row.selected
                                             ? 'bg-base-100 border-base-300'
                                             : 'bg-base-200/30 border-base-200 opacity-60'
@@ -1186,7 +1186,7 @@ export default function BillScannerModal({
                                                 type="number"
                                                 step="0.01"
                                                 min="0"
-                                                className={`input input-bordered input-xs w-24 text-right font-semibold ${
+                                                className={`input input-bordered input-xs w-20 md:w-24 text-right font-semibold ${
                                                     row.conversionFailed ? 'input-warning' : ''
                                                 }`}
                                                 value={row.amount}
@@ -1251,7 +1251,7 @@ export default function BillScannerModal({
                     </div>
 
                     {/* Footer Actions */}
-                    <div className="flex justify-end gap-3 pt-3 border-t border-base-200 flex-col-reverse sm:flex-row">
+                    <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-base-200 sm:flex sm:justify-end sm:gap-3 sm:pt-3">
                         <Button
                             type="button"
                             variant="ghost"
@@ -1277,14 +1277,14 @@ export default function BillScannerModal({
             )}
 
             {step === 'summary' && mode === 'statement' && statementMeta && (
-                <div className="flex flex-col gap-4" data-testid="statement-summary-view">
+                <div className="flex flex-col gap-3 md:gap-4" data-testid="statement-summary-view">
                     {/* Header */}
-                    <div className="flex items-center justify-between gap-3 px-1">
+                    <div className="flex items-center justify-between gap-2 md:gap-3 px-0.5 md:px-1">
                         <div>
-                            <p className="text-sm font-semibold text-base-content m-0">
+                            <p className="text-xs md:text-sm font-semibold text-base-content m-0">
                                 {statementMeta.cardName || previewFileName}
                             </p>
-                            <p className="text-xs text-base-content/60 m-0">
+                            <p className="text-[11px] md:text-xs text-base-content/60 m-0">
                                 Ready to add these transactions to your dashboard
                             </p>
                         </div>
@@ -1303,28 +1303,28 @@ export default function BillScannerModal({
                     </div>
 
                     {/* KPI Cards */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div className="p-4 rounded-xl bg-base-200/50 border border-base-200 flex flex-col gap-1">
-                            <span className="text-xs font-medium text-base-content/60 uppercase tracking-wide">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 md:gap-3">
+                        <div className="p-2.5 md:p-4 rounded-xl bg-base-200/50 border border-base-200 flex flex-col gap-0.5 md:gap-1">
+                            <span className="text-[11px] md:text-xs font-medium text-base-content/60 uppercase tracking-wide">
                                 Transactions
                             </span>
-                            <span className="text-2xl font-bold text-base-content">
+                            <span className="text-lg md:text-2xl font-bold text-base-content">
                                 {selectedRows.length}
                             </span>
-                            <span className="text-xs text-base-content/60">
+                            <span className="text-[11px] md:text-xs text-base-content/60">
                                 {selectedSkippedCount > 0 ? `${selectedSkippedCount} skipped` : 'All selected'}
                                 {selectedInstallmentCount > 0 ? ` • ${selectedInstallmentCount} taksit` : ''}
                             </span>
                         </div>
 
-                        <div className="p-4 rounded-xl bg-base-200/50 border border-base-200 flex flex-col gap-1">
-                            <span className="text-xs font-medium text-base-content/60 uppercase tracking-wide">
+                        <div className="p-2.5 md:p-4 rounded-xl bg-base-200/50 border border-base-200 flex flex-col gap-0.5 md:gap-1">
+                            <span className="text-[11px] md:text-xs font-medium text-base-content/60 uppercase tracking-wide">
                                 Total Spending
                             </span>
-                            <span className="text-2xl font-bold text-base-content">
+                            <span className="text-lg md:text-2xl font-bold text-base-content">
                                 {formatCurrency(selectedConvertedTotal, settings.currencySymbol)}
                             </span>
-                            <span className="text-xs text-base-content/60">
+                            <span className="text-[11px] md:text-xs text-base-content/60">
                                 {selectedOriginalTotalsByCurrency.length > 0
                                     ? selectedOriginalTotalsByCurrency
                                           .map(([curr, amt]) => `${formatOriginalAmount(amt)} ${curr}`)
@@ -1336,18 +1336,18 @@ export default function BillScannerModal({
                             </span>
                         </div>
 
-                        <div className="p-4 rounded-xl bg-base-200/50 border border-base-200 flex flex-col gap-1">
-                            <span className="text-xs font-medium text-base-content/60 uppercase tracking-wide">
+                        <div className="col-span-2 sm:col-span-1 p-2.5 md:p-4 rounded-xl bg-base-200/50 border border-base-200 flex flex-col gap-0.5 md:gap-1">
+                            <span className="text-[11px] md:text-xs font-medium text-base-content/60 uppercase tracking-wide">
                                 Date Range
                             </span>
-                            <span className="text-sm font-bold text-base-content mt-1">
+                            <span className="text-xs md:text-sm font-bold text-base-content mt-0.5 md:mt-1">
                                 {selectedDateSpan
                                     ? selectedDateSpan.min === selectedDateSpan.max
                                         ? formatDateDynamic(selectedDateSpan.min, settings.dateFormat)
                                         : `${formatDateDynamic(selectedDateSpan.min, settings.dateFormat)} – ${formatDateDynamic(selectedDateSpan.max, settings.dateFormat)}`
                                     : '-'}
                             </span>
-                            <span className="text-xs text-base-content/60 mt-auto">
+                            <span className="text-[11px] md:text-xs text-base-content/60 mt-auto">
                                 {attachStatementFile ? 'Statement image attached' : 'No attachment'}
                             </span>
                         </div>
@@ -1355,7 +1355,7 @@ export default function BillScannerModal({
 
                     {/* Checksum mismatch warning reminder */}
                     {statementMatchesTotal === false && (
-                        <div className="alert alert-warning text-xs py-2.5" role="status">
+                        <div className="alert alert-warning text-xs py-2" role="status">
                             <AlertTriangle size={15} className="shrink-0" />
                             <span>
                                 Extracted total ({formatOriginalAmount(statementMeta.extractedOriginalTotal)}{' '}
@@ -1367,15 +1367,15 @@ export default function BillScannerModal({
                     )}
 
                     {/* Category Breakdown */}
-                    <div className="flex flex-col gap-2" data-testid="statement-summary-categories">
-                        <h4 className="text-xs font-bold uppercase tracking-wide text-base-content/60 m-0 px-1">
+                    <div className="flex flex-col gap-1.5 md:gap-2" data-testid="statement-summary-categories">
+                        <h4 className="text-[11px] md:text-xs font-bold uppercase tracking-wide text-base-content/60 m-0 px-0.5 md:px-1">
                             Breakdown by Category
                         </h4>
-                        <div className="flex flex-col gap-2 max-h-[30vh] overflow-y-auto pr-1">
+                        <div className="flex flex-col gap-1.5 md:gap-2 max-h-[30dvh] overflow-y-auto pr-1">
                             {categorySummary.map((cat) => (
                                 <div
                                     key={cat.category}
-                                    className="relative overflow-hidden flex items-center gap-3 p-3 rounded-xl bg-base-100 border border-base-200"
+                                    className="relative overflow-hidden flex items-center gap-2 md:gap-3 p-2 md:p-3 rounded-xl bg-base-100 border border-base-200"
                                 >
                                     <div
                                         className="absolute left-0 top-0 bottom-0 z-0 opacity-10 transition-[width] duration-300"
@@ -1385,21 +1385,21 @@ export default function BillScannerModal({
                                         }}
                                     />
                                     <div
-                                        className="relative z-[1] w-9 h-9 rounded-lg flex items-center justify-center text-lg bg-base-200/80 shrink-0"
+                                        className="relative z-[1] w-7 h-7 md:w-9 md:h-9 rounded-lg flex items-center justify-center text-sm md:text-lg bg-base-200/80 shrink-0"
                                         style={{ color: cat.color }}
                                     >
                                         {cat.icon}
                                     </div>
                                     <div className="relative z-[1] flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="text-sm font-semibold text-base-content truncate">
+                                            <span className="text-xs md:text-sm font-semibold text-base-content truncate">
                                                 {cat.category}
                                             </span>
-                                            <span className="text-sm font-bold text-base-content whitespace-nowrap">
+                                            <span className="text-xs md:text-sm font-bold text-base-content whitespace-nowrap">
                                                 {formatCurrency(cat.total, settings.currencySymbol)}
                                             </span>
                                         </div>
-                                        <div className="flex items-center justify-between gap-2 text-xs text-base-content/60">
+                                        <div className="flex items-center justify-between gap-2 text-[11px] md:text-xs text-base-content/60">
                                             <span>
                                                 {cat.count} txn{cat.count === 1 ? '' : 's'} •{' '}
                                                 {cat.percentage.toFixed(1)}%
@@ -1425,7 +1425,7 @@ export default function BillScannerModal({
 
                     {/* Expandable full item list */}
                     <details className="rounded-xl bg-base-200/40 border border-base-200">
-                        <summary className="cursor-pointer px-4 py-2.5 text-xs font-semibold text-base-content/80 hover:text-base-content select-none">
+                        <summary className="cursor-pointer px-3 py-2 md:px-4 md:py-2.5 text-xs font-semibold text-base-content/80 hover:text-base-content select-none">
                             View all {selectedRows.length} transaction
                             {selectedRows.length === 1 ? '' : 's'} to be imported
                         </summary>
@@ -1462,7 +1462,7 @@ export default function BillScannerModal({
                     </details>
 
                     {/* Footer Actions */}
-                    <div className="flex justify-between gap-3 pt-3 border-t border-base-200 flex-col-reverse sm:flex-row">
+                    <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-base-200 sm:flex sm:justify-between sm:gap-3 sm:pt-3">
                         <Button
                             type="button"
                             variant="ghost"

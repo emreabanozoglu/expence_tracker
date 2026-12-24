@@ -21,15 +21,15 @@ export default function SettingsSidebar({ activeTab, onTabChange }: SettingsSide
     const { signOut } = useAuth();
 
     return (
-        <nav className="flex flex-col gap-2 w-full">
+        <nav className="flex flex-col gap-1.5 md:gap-2 w-full">
             {TABS.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
                     <button
                         key={tab.id}
                         className={`
-                            group flex items-center gap-3 w-full text-left transition-all duration-200 rounded-xl
-                            p-4 md:px-4 md:py-3 md:rounded-lg
+                            group flex items-center gap-2.5 md:gap-3 w-full text-left text-sm md:text-base transition-all duration-200 rounded-xl
+                            px-3.5 py-2.5 md:px-4 md:py-3 md:rounded-lg
                             border border-base-200 md:border-transparent
                             bg-base-100 md:bg-transparent
                             justify-between md:justify-start
@@ -41,21 +41,21 @@ export default function SettingsSidebar({ activeTab, onTabChange }: SettingsSide
                         onClick={() => onTabChange(tab.id)}
                         data-testid={`settings-tab-${tab.id}`}
                     >
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2.5 md:gap-3">
                             <span className={isActive ? 'text-primary' : ''}>{tab.icon}</span>
                             <span>{tab.label}</span>
                         </div>
-                        <ChevronRight size={16} className={`md:hidden text-base-content/40 ${isActive ? 'text-primary' : ''}`} />
+                        <ChevronRight size={15} className={`md:hidden text-base-content/40 ${isActive ? 'text-primary' : ''}`} />
                     </button>
                 );
             })}
 
-            <div className="h-px bg-base-200 my-2 hidden md:block" />
+            <div className="h-px bg-base-200 my-1 md:my-2" />
 
             <button
                 className={`
-                    group flex items-center gap-3 w-full text-left transition-all duration-200 rounded-xl
-                    p-4 md:px-4 md:py-3 md:rounded-lg
+                    group flex items-center gap-2.5 md:gap-3 w-full text-left text-sm md:text-base transition-all duration-200 rounded-xl
+                    px-3.5 py-2.5 md:px-4 md:py-3 md:rounded-lg
                     border border-base-200 md:border-transparent
                     bg-base-100 md:bg-transparent
                     justify-between md:justify-start
@@ -64,7 +64,7 @@ export default function SettingsSidebar({ activeTab, onTabChange }: SettingsSide
                 onClick={() => signOut()}
                 data-testid="settings-signout"
             >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5 md:gap-3">
                     <LogOut size={18} />
                     <span>Sign Out</span>
                 </div>

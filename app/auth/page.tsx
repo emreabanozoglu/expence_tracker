@@ -51,18 +51,18 @@ export default function AuthPage() {
             </div>
 
             {/* Right Side: Sign In Form */}
-            <div className="flex-1 flex items-center justify-center p-6 lg:p-12 relative">
-                <div className="w-full max-w-md p-8 bg-base-100 lg:border lg:border-base-200 lg:rounded-2xl lg:shadow-xl animate-fade-in">
-                    <div className="mb-8 text-left">
-                        <h2 className="text-3xl font-bold text-base-content mb-2">
+            <div className="flex-1 flex items-center justify-center p-4 lg:p-12 relative">
+                <div className="w-full max-w-md p-4 lg:p-8 bg-base-100 lg:border lg:border-base-200 lg:rounded-2xl lg:shadow-xl animate-fade-in">
+                    <div className="mb-5 lg:mb-8 text-left">
+                        <h2 className="text-2xl lg:text-3xl font-bold text-base-content mb-1 lg:mb-2">
                             Welcome back
                         </h2>
-                        <p className="text-base-content/60 text-base">
+                        <p className="text-base-content/60 text-sm lg:text-base m-0">
                             Sign in to manage your expenses.
                         </p>
                     </div>
 
-                    <form onSubmit={handleLogin} className="flex flex-col gap-5">
+                    <form onSubmit={handleLogin} className="flex flex-col gap-3.5 lg:gap-5">
                         <div className="flex flex-col gap-2">
                             <label htmlFor="email" className="text-sm font-semibold text-base-content">
                                 Email

@@ -76,41 +76,41 @@ export default function BudgetProgress({
     };
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6 mb-2 md:mb-8">
             {expenseTarget && (
-                <div className="bg-base-100 border border-base-200 rounded-xl p-6 shadow-sm">
-                    <div className="flex justify-between items-end mb-3">
-                        <h3 className="m-0 text-lg font-semibold text-base-content">Expense Budget</h3>
-                        <span className="text-sm text-base-content/60">{currencySymbol}{expenseTarget.toLocaleString()}</span>
+                <div className="bg-base-100 border border-base-200 rounded-xl p-3.5 md:p-6 shadow-sm">
+                    <div className="flex justify-between items-end mb-2 md:mb-3">
+                        <h3 className="m-0 text-sm md:text-lg font-semibold text-base-content">Expense Budget</h3>
+                        <span className="text-xs md:text-sm text-base-content/60">{currencySymbol}{expenseTarget.toLocaleString()}</span>
                     </div>
-                    <div className="h-2.5 bg-base-200 rounded-full overflow-hidden mb-3">
+                    <div className="h-2 md:h-2.5 bg-base-200 rounded-full overflow-hidden mb-2 md:mb-3">
                         <div
                             className={`h-full rounded-full transition-all duration-500 ease-in-out ${getStatusColor(expenseStatus)}`}
                             style={{ width: `${expensePercentage}%` }}
                         />
                     </div>
-                    <div className="flex justify-between text-sm">
-                        <span className="font-medium text-base-content">{currencySymbol}{totalExpenses.toLocaleString()} spent</span>
-                        <span className={`italic ${expenseStatus === 'exceeded' ? 'text-error font-semibold' : 'text-base-content/60'}`}>{expenseMessage}</span>
+                    <div className="flex justify-between gap-2 text-xs md:text-sm">
+                        <span className="font-medium text-base-content whitespace-nowrap">{currencySymbol}{totalExpenses.toLocaleString()} spent</span>
+                        <span className={`italic text-right ${expenseStatus === 'exceeded' ? 'text-error font-semibold' : 'text-base-content/60'}`}>{expenseMessage}</span>
                     </div>
                 </div>
             )}
 
             {savingTarget && (
-                <div className="bg-base-100 border border-base-200 rounded-xl p-6 shadow-sm">
-                    <div className="flex justify-between items-end mb-3">
-                        <h3 className="m-0 text-lg font-semibold text-base-content">Savings Goal</h3>
-                        <span className="text-sm text-base-content/60">{currencySymbol}{savingTarget.toLocaleString()}</span>
+                <div className="bg-base-100 border border-base-200 rounded-xl p-3.5 md:p-6 shadow-sm">
+                    <div className="flex justify-between items-end mb-2 md:mb-3">
+                        <h3 className="m-0 text-sm md:text-lg font-semibold text-base-content">Savings Goal</h3>
+                        <span className="text-xs md:text-sm text-base-content/60">{currencySymbol}{savingTarget.toLocaleString()}</span>
                     </div>
-                    <div className="h-2.5 bg-base-200 rounded-full overflow-hidden mb-3">
+                    <div className="h-2 md:h-2.5 bg-base-200 rounded-full overflow-hidden mb-2 md:mb-3">
                         <div
                             className="h-full rounded-full transition-all duration-500 ease-in-out bg-primary"
                             style={{ width: `${savingPercentage}%` }}
                         />
                     </div>
-                    <div className="flex justify-between text-sm">
-                        <span className="font-medium text-base-content">{currencySymbol}{totalSavings.toLocaleString()} saved</span>
-                        <span className="text-base-content/60 italic">{savingMessage}</span>
+                    <div className="flex justify-between gap-2 text-xs md:text-sm">
+                        <span className="font-medium text-base-content whitespace-nowrap">{currencySymbol}{totalSavings.toLocaleString()} saved</span>
+                        <span className="text-base-content/60 italic text-right">{savingMessage}</span>
                     </div>
                 </div>
             )}

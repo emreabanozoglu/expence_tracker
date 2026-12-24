@@ -140,14 +140,14 @@ export default function CategoryBreakdown({
     };
 
     return (
-        <Card className="flex flex-col min-h-auto p-0 gap-0 overflow-hidden">
-            <div className="flex justify-between items-center p-5 border-b border-base-content/5 flex-wrap gap-3 bg-base-100/50">
-                <h3 className="text-xl font-bold m-0">
+        <Card className="flex flex-col min-h-auto p-0 md:p-0 gap-0 overflow-hidden">
+            <div className="flex justify-between items-center px-3.5 py-2.5 md:p-5 border-b border-base-content/5 flex-wrap gap-2 md:gap-3 bg-base-100/50">
+                <h3 className="text-sm md:text-xl font-bold m-0">
                     {filterType === 'all' ? 'Income vs Expense' : 'Breakdown'}
                 </h3>
                 {selectedCategory && (
                     <button
-                        className="bg-transparent border border-base-content/20 px-3 py-1 rounded text-xs text-base-content/60 cursor-pointer touch-manipulation transition-all hover:bg-base-200 hover:text-base-content hover:border-base-content/40"
+                        className="bg-transparent border border-base-content/20 px-2.5 py-1 rounded text-xs text-base-content/60 cursor-pointer touch-manipulation transition-all hover:bg-base-200 hover:text-base-content hover:border-base-content/40"
                         onClick={() => onCategorySelect?.(null)}
                     >
                         Clear Filter
@@ -156,21 +156,21 @@ export default function CategoryBreakdown({
             </div>
 
             {chartData.length === 0 ? (
-                <div className="flex-1 flex flex-col items-center justify-center p-12 text-base-content/60 border-2 border-dashed border-base-content/10 rounded-xl w-full text-center">
-                    <p>No data to display</p>
+                <div className="flex-1 flex flex-col items-center justify-center p-8 md:p-12 text-sm text-base-content/60 border-2 border-dashed border-base-content/10 rounded-xl w-full text-center">
+                    <p className="m-0">No data to display</p>
                 </div>
             ) : (
-                <div className="flex flex-1 gap-8 items-center justify-center p-6 max-[900px]:flex-col max-[900px]:gap-6 max-[900px]:items-stretch">
+                <div className="flex flex-1 gap-3 md:gap-8 items-center justify-center p-3 md:p-6 max-[900px]:flex-col max-[900px]:gap-3 max-[900px]:items-stretch">
                     {/* Donut Chart */}
-                    <div className="flex-1 h-[300px] relative flex items-center justify-center max-[900px]:w-full max-[900px]:min-h-[300px] max-[900px]:max-w-[350px] max-[900px]:mx-auto max-[900px]:flex-none max-[900px]:block">
+                    <div className="h-[185px] max-w-[220px] md:h-[280px] md:max-w-[340px] w-full mx-auto relative flex items-center justify-center md:flex-1">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
                                 <Pie
                                     data={chartData}
                                     cx="50%"
                                     cy="50%"
-                                    innerRadius={80}
-                                    outerRadius={110}
+                                    innerRadius="58%"
+                                    outerRadius="78%"
                                     paddingAngle={3}
                                     dataKey="value"
                                     onMouseEnter={isTouch ? undefined : (_, index) => setFocusedIndex(index)}
@@ -202,14 +202,14 @@ export default function CategoryBreakdown({
                         </ResponsiveContainer>
 
                         {/* Center Text */}
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
-                            <div className="text-sm text-base-content/60 mb-1">{centerInfo.label}</div>
-                            <div className="text-2xl font-bold text-base-content">{centerInfo.value}</div>
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none max-w-[52%]">
+                            <div className="text-[11px] md:text-sm text-base-content/60 mb-0.5 md:mb-1 leading-tight">{centerInfo.label}</div>
+                            <div className="text-base md:text-2xl font-bold text-base-content leading-tight whitespace-nowrap">{centerInfo.value}</div>
                         </div>
                     </div>
 
                     {/* Interactive Legend List */}
-                    <div className="flex-[1.2] flex flex-col gap-3 max-h-[300px] overflow-y-auto pr-1 max-[900px]:w-full max-[900px]:max-h-none custom-scrollbar">
+                    <div className="flex-[1.2] flex flex-col gap-1.5 md:gap-3 max-h-[300px] overflow-y-auto pr-0.5 md:pr-1 max-[900px]:w-full max-[900px]:max-h-none custom-scrollbar">
                         {chartData.map((item, index) => {
                             const { color, icon } = getCategoryStyles(item.name);
                             const isFocused = focusedIndex === index;
@@ -224,7 +224,7 @@ export default function CategoryBreakdown({
                                 <div
                                     key={item.name}
                                     className={`
-                                        flex items-center gap-3 p-3 rounded-xl bg-base-200 border border-transparent cursor-pointer relative overflow-hidden flex-shrink-0 touch-manipulation tap-highlight-transparent transition-all
+                                        flex items-center gap-2.5 md:gap-3 px-2.5 py-2 md:p-3 rounded-lg md:rounded-xl bg-base-200 border border-transparent cursor-pointer relative overflow-hidden flex-shrink-0 touch-manipulation tap-highlight-transparent transition-all
                                         ${isSelected ? 'border-primary bg-primary/5' : ''}
                                         ${(isFocused || isSelected) ? 'shadow-sm translate-x-1 border-base-300' : ''}
                                     `}
@@ -245,17 +245,17 @@ export default function CategoryBreakdown({
                                         }}
                                     />
 
-                                    <div className="w-10 h-10 rounded-lg flex items-center justify-center text-xl bg-base-100 flex-shrink-0 relative z-[2]" style={{ color: color }}>
+                                    <div className="w-7 h-7 md:w-10 md:h-10 rounded-md md:rounded-lg flex items-center justify-center text-sm md:text-xl bg-base-100 flex-shrink-0 relative z-[2]" style={{ color: color }}>
                                         {icon}
                                     </div>
 
-                                    <div className="flex-1 relative z-[2]">
-                                        <div className="flex justify-between items-center mb-1">
-                                            <span className="font-semibold text-[15px] whitespace-nowrap overflow-hidden text-ellipsis mr-2">{item.name}</span>
-                                            <span className="text-sm text-base-content/70 font-medium">{formatCurrency(item.value, settings.currencySymbol)}</span>
+                                    <div className="flex-1 min-w-0 relative z-[2]">
+                                        <div className="flex justify-between items-center mb-0 md:mb-1 gap-2">
+                                            <span className="font-semibold text-xs md:text-[15px] whitespace-nowrap overflow-hidden text-ellipsis">{item.name}</span>
+                                            <span className="text-xs md:text-sm text-base-content/80 font-semibold whitespace-nowrap">{formatCurrency(item.value, settings.currencySymbol)}</span>
                                         </div>
                                         <div className="flex justify-between items-center">
-                                            <span className="text-sm text-base-content/60">
+                                            <span className="text-[11px] md:text-sm text-base-content/60">
                                                 {formatPercentage(item.percentage)}
                                                 {filterType !== 'all' && ` • ${item.count} txns`}
                                             </span>

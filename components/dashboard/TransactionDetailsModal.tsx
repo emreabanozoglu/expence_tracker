@@ -82,37 +82,37 @@ export default function TransactionDetailsModal({ isOpen, onClose, expense }: Tr
                 title="Transaction Details"
                 size="sm"
             >
-                <div className="pb-4">
+                <div className="pb-2 md:pb-4">
                     {/* Header Section with Icon and Amount */}
-                    <div className="flex flex-col items-center mb-6 border-b border-base-content/10 pb-6">
+                    <div className="flex flex-col items-center mb-3.5 pb-3.5 md:mb-6 md:pb-6 border-b border-base-content/10">
                         <div
-                            className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-lg mb-4 text-white"
+                            className="w-12 h-12 md:w-16 md:h-16 rounded-xl md:rounded-2xl flex items-center justify-center text-2xl md:text-3xl shadow-lg mb-2 md:mb-4 text-white"
                             style={{ backgroundColor: categoryColor }}
                         >
                             <span className="drop-shadow-md">{categoryIcon}</span>
                         </div>
 
-                        <h2 className={`text-3xl font-bold mb-1 ${isIncome ? 'text-success' : 'text-base-content'}`}>
+                        <h2 className={`text-2xl md:text-3xl font-bold mb-0.5 md:mb-1 ${isIncome ? 'text-success' : 'text-base-content'}`}>
                             {isIncome ? '+' : '-'}{formatCurrency(expense.amount, settings.currencySymbol)}
                         </h2>
 
                         {expense.originalAmount != null && expense.originalCurrency && (
-                            <p className="text-sm font-medium text-base-content/60 mb-2">
+                            <p className="text-xs md:text-sm font-medium text-base-content/60 mb-1 md:mb-2">
                                 ({formatOriginalAmount(expense.originalAmount)} {expense.originalCurrency})
                             </p>
                         )}
 
-                        <span className="text-lg font-medium text-base-content/80">
+                        <span className="text-sm md:text-lg font-medium text-base-content/80">
                             {expense.category}
                         </span>
                     </div>
 
                     {/* Details Grid */}
-                    <div className="flex flex-col gap-5">
+                    <div className="flex flex-col gap-2.5 md:gap-5">
                         {/* Date */}
                         <div className="flex justify-between items-center">
-                            <span className="text-base-content/60 text-[15px]">Date</span>
-                            <span className="font-medium text-base-content">
+                            <span className="text-base-content/60 text-xs md:text-[15px]">Date</span>
+                            <span className="text-sm md:text-base font-medium text-base-content">
                                 {formatDateDynamic(expense.date, settings.dateFormat)}
                             </span>
                         </div>
@@ -120,8 +120,8 @@ export default function TransactionDetailsModal({ isOpen, onClose, expense }: Tr
                         {/* Original Amount */}
                         {expense.originalAmount != null && expense.originalCurrency && (
                             <div className="flex justify-between items-center">
-                                <span className="text-base-content/60 text-[15px]">Original Amount</span>
-                                <span className="font-medium text-base-content">
+                                <span className="text-base-content/60 text-xs md:text-[15px]">Original Amount</span>
+                                <span className="text-sm md:text-base font-medium text-base-content">
                                     {formatOriginalAmount(expense.originalAmount)} {expense.originalCurrency}
                                 </span>
                             </div>
@@ -129,17 +129,17 @@ export default function TransactionDetailsModal({ isOpen, onClose, expense }: Tr
 
                         {/* Type */}
                         <div className="flex justify-between items-center">
-                            <span className="text-base-content/60 text-[15px]">Type</span>
-                            <span className={`font-medium capitalize ${isIncome ? 'text-success' : 'text-base-content'}`}>
+                            <span className="text-base-content/60 text-xs md:text-[15px]">Type</span>
+                            <span className={`text-sm md:text-base font-medium capitalize ${isIncome ? 'text-success' : 'text-base-content'}`}>
                                 {expense.type}
                             </span>
                         </div>
 
                         {/* Description */}
                         {expense.description && (
-                            <div className="flex flex-col gap-2">
-                                <span className="text-base-content/60 text-[15px]">Description</span>
-                                <div className="bg-base-200 p-3 rounded-xl text-[15px] text-base-content leading-relaxed">
+                            <div className="flex flex-col gap-1.5 md:gap-2">
+                                <span className="text-base-content/60 text-xs md:text-[15px]">Description</span>
+                                <div className="bg-base-200 p-2.5 md:p-3 rounded-xl text-xs md:text-[15px] text-base-content leading-relaxed">
                                     {expense.description}
                                 </div>
                             </div>
@@ -147,9 +147,9 @@ export default function TransactionDetailsModal({ isOpen, onClose, expense }: Tr
 
                         {/* Bill / Receipt */}
                         {expense.receiptPath && (
-                            <div className="flex flex-col gap-2">
+                            <div className="flex flex-col gap-1.5 md:gap-2">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-base-content/60 text-[15px]">Bill / Receipt</span>
+                                    <span className="text-base-content/60 text-xs md:text-[15px]">Bill / Receipt</span>
                                     {receiptUrl && (
                                         <a
                                             href={receiptUrl}
@@ -164,13 +164,13 @@ export default function TransactionDetailsModal({ isOpen, onClose, expense }: Tr
                                 </div>
 
                                 {isLoadingReceipt && (
-                                    <div className="h-40 rounded-xl bg-base-200/70 border border-base-300 flex items-center justify-center">
+                                    <div className="h-32 md:h-40 rounded-xl bg-base-200/70 border border-base-300 flex items-center justify-center">
                                         <span className="loading loading-spinner loading-md text-primary"></span>
                                     </div>
                                 )}
 
                                 {!isLoadingReceipt && receiptError && (
-                                    <div className="rounded-xl bg-base-200/60 border border-base-300 p-4 text-center text-sm text-base-content/60">
+                                    <div className="rounded-xl bg-base-200/60 border border-base-300 p-3 md:p-4 text-center text-xs md:text-sm text-base-content/60">
                                         Could not load bill image.
                                     </div>
                                 )}
@@ -180,14 +180,14 @@ export default function TransactionDetailsModal({ isOpen, onClose, expense }: Tr
                                         href={receiptUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex items-center gap-3 p-4 rounded-xl bg-base-200/60 border border-base-300 hover:border-primary/50 hover:bg-base-200 transition-colors"
+                                        className="flex items-center gap-3 p-3 md:p-4 rounded-xl bg-base-200/60 border border-base-300 hover:border-primary/50 hover:bg-base-200 transition-colors"
                                     >
-                                        <FileText size={24} className="text-primary shrink-0" />
+                                        <FileText size={22} className="text-primary shrink-0" />
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-sm font-medium text-base-content m-0">PDF Receipt</p>
-                                            <p className="text-xs text-base-content/60 m-0">Tap to open in a new tab</p>
+                                            <p className="text-xs md:text-sm font-medium text-base-content m-0">PDF Receipt</p>
+                                            <p className="text-[11px] md:text-xs text-base-content/60 m-0">Tap to open in a new tab</p>
                                         </div>
-                                        <ExternalLink size={16} className="text-base-content/50 shrink-0" />
+                                        <ExternalLink size={15} className="text-base-content/50 shrink-0" />
                                     </a>
                                 )}
 
@@ -201,7 +201,7 @@ export default function TransactionDetailsModal({ isOpen, onClose, expense }: Tr
                                         <img
                                             src={receiptUrl}
                                             alt="Transaction bill receipt"
-                                            className="w-full max-h-72 object-contain rounded-xl bg-base-200/60 border border-base-300"
+                                            className="w-full max-h-56 md:max-h-72 object-contain rounded-xl bg-base-200/60 border border-base-300"
                                             data-testid="transaction-receipt-image"
                                         />
                                         <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-black/60 text-white text-xs opacity-80 group-hover:opacity-100 transition-opacity">

@@ -78,14 +78,14 @@ export default function DateRangeFilter({
     ];
 
     return (
-        <div className="flex flex-col gap-3 w-full">
+        <div className="flex flex-col gap-2 md:gap-3 w-full">
             {/* Mode switch */}
-            <div className="flex bg-base-200/50 p-1 rounded-xl h-10 w-full">
+            <div className="flex bg-base-200/50 p-1 rounded-lg md:rounded-xl h-8 md:h-10 w-full">
                 {modes.map((option) => (
                     <TouchButton
                         key={option.value}
                         className={`
-                            flex-1 px-3 gap-1.5 text-sm font-medium rounded-lg transition-all duration-200 border-none cursor-pointer flex items-center justify-center
+                            flex-1 px-2.5 md:px-3 gap-1.5 text-xs md:text-sm font-medium rounded-md md:rounded-lg transition-all duration-200 border-none cursor-pointer flex items-center justify-center
                             ${mode === option.value
                                 ? 'bg-primary text-primary-content shadow-sm'
                                 : 'text-base-content/60 hover:bg-base-300/50 hover:text-base-content'
@@ -99,13 +99,13 @@ export default function DateRangeFilter({
                 ))}
             </div>
 
-            <div className="flex items-center gap-3 p-1 bg-[var(--card-bg)] rounded-2xl border border-base-content/5 shadow-sm w-full">
-                <div className="flex bg-base-200/50 p-1 rounded-xl flex-1 h-10 w-full overflow-x-auto hide-scrollbar">
+            <div className="flex items-center gap-2 md:gap-3 p-1 bg-[var(--card-bg)] rounded-xl md:rounded-2xl border border-base-content/5 shadow-sm w-full">
+                <div className="flex bg-base-200/50 p-1 rounded-lg md:rounded-xl flex-1 h-8 md:h-10 w-full overflow-x-auto hide-scrollbar">
                     {quickFilters.map((option) => (
                         <TouchButton
                             key={option.value}
                             className={`
-                                flex-1 px-3 min-w-max relative z-10 text-sm font-medium rounded-lg transition-all duration-200 border-none cursor-pointer flex items-center justify-center
+                                flex-1 px-2.5 md:px-3 min-w-max relative z-10 text-xs md:text-sm font-medium rounded-md md:rounded-lg transition-all duration-200 border-none cursor-pointer flex items-center justify-center
                                 ${selected === option.value
                                     ? 'bg-primary text-primary-content shadow-sm'
                                     : 'text-base-content/60 hover:bg-base-300/50 hover:text-base-content'
@@ -123,7 +123,7 @@ export default function DateRangeFilter({
                 <div className="relative w-full">
                     <select
                         className={`
-                            w-full h-[48px] pl-4 pr-10 text-sm font-medium rounded-2xl bg-[var(--card-bg)] appearance-none cursor-pointer transition-all
+                            w-full h-10 md:h-[48px] pl-3 md:pl-4 pr-9 md:pr-10 text-xs md:text-sm font-medium rounded-xl md:rounded-2xl bg-[var(--card-bg)] appearance-none cursor-pointer transition-all
                             focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm
                             ${dropdownActive ? 'text-primary font-bold bg-primary/5 border border-primary/30' : 'text-base-content/80 border border-base-content/10 hover:bg-base-200/50'}
                         `}
@@ -138,8 +138,8 @@ export default function DateRangeFilter({
                             </option>
                         ))}
                     </select>
-                    <ChevronDown size={16} className={`absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none ${dropdownActive ? 'text-primary' : 'text-base-content/50'}`} />
-                    <p className="text-xs text-base-content/60 mt-2 mb-0">
+                    <ChevronDown size={15} className={`absolute right-3 md:right-4 top-1/2 -translate-y-1/2 pointer-events-none ${dropdownActive ? 'text-primary' : 'text-base-content/50'}`} />
+                    <p className="text-[11px] md:text-xs text-base-content/60 mt-1.5 md:mt-2 mb-0">
                         Payday: {describePaydayConfig(paydayConfig)}
                     </p>
                 </div>
@@ -148,7 +148,7 @@ export default function DateRangeFilter({
                     <div className="relative w-full">
                         <select
                             className={`
-                                w-full h-[48px] pl-4 pr-10 text-sm font-medium rounded-2xl bg-[var(--card-bg)] appearance-none cursor-pointer transition-all
+                                w-full h-10 md:h-[48px] pl-3 md:pl-4 pr-9 md:pr-10 text-xs md:text-sm font-medium rounded-xl md:rounded-2xl bg-[var(--card-bg)] appearance-none cursor-pointer transition-all
                                 focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm
                                 ${dropdownActive ? 'text-primary font-bold bg-primary/5 border border-primary/30' : 'text-base-content/80 border border-base-content/10 hover:bg-base-200/50'}
                             `}
@@ -162,7 +162,7 @@ export default function DateRangeFilter({
                                 </option>
                             ))}
                         </select>
-                        <ChevronDown size={16} className={`absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none ${dropdownActive ? 'text-primary' : 'text-base-content/50'}`} />
+                        <ChevronDown size={15} className={`absolute right-3 md:right-4 top-1/2 -translate-y-1/2 pointer-events-none ${dropdownActive ? 'text-primary' : 'text-base-content/50'}`} />
                     </div>
                 )
             )}

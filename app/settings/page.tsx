@@ -51,7 +51,7 @@ export default function SettingsPage() {
             case 'recurring':
                 return (
                     <div>
-                        <h2 className="text-xl font-bold mb-6 text-base-content">Recurring Transactions</h2>
+                        <h2 className="text-base md:text-xl font-bold mb-3 md:mb-6 text-base-content">Recurring Transactions</h2>
                         <RecurringTransactionsList />
                     </div>
                 );
@@ -65,30 +65,30 @@ export default function SettingsPage() {
     return (
         <ProtectedRoute>
             <div className="min-h-screen bg-base-100 flex flex-col">
-                <header className="bg-base-100 border-b border-base-200 py-8">
-                    <div className="max-w-7xl mx-auto px-4 md:px-8 w-full">
-                        <Link href="/dashboard" className="inline-flex items-center gap-2 text-base-content/60 text-sm font-medium mb-4 hover:text-primary transition-colors">
-                            <ArrowLeft size={20} />
+                <header className="bg-base-100 border-b border-base-200 py-3 md:py-8">
+                    <div className="max-w-7xl mx-auto px-3 md:px-8 w-full">
+                        <Link href="/dashboard" className="inline-flex items-center gap-1.5 md:gap-2 text-base-content/60 text-xs md:text-sm font-medium mb-1.5 md:mb-4 hover:text-primary transition-colors">
+                            <ArrowLeft size={16} className="md:w-5 md:h-5" />
                             Back to Dashboard
                         </Link>
-                        <h1 className="text-3xl font-bold mb-2 text-base-content">Settings</h1>
-                        <p className="text-base-content/60 text-base m-0">
+                        <h1 className="text-xl md:text-3xl font-bold mb-0.5 md:mb-2 text-base-content">Settings</h1>
+                        <p className="text-base-content/60 text-xs md:text-base m-0">
                             Customize your expense tracker preferences
                         </p>
                     </div>
                 </header>
 
-                <main className="flex-1 max-w-7xl mx-auto w-full p-4 md:p-8" style={{ paddingBottom: 'calc(80px + env(safe-area-inset-bottom))' }}>
-                    <div className="flex flex-col md:flex-row gap-6 md:gap-12 items-start">
+                <main className="flex-1 max-w-7xl mx-auto w-full p-3 md:p-8" style={{ paddingBottom: 'calc(64px + env(safe-area-inset-bottom, 0px))' }}>
+                    <div className="flex flex-col md:flex-row gap-4 md:gap-12 items-start">
                         <aside className={`w-full md:w-60 shrink-0 md:sticky md:top-8 ${isMobileListOpen ? 'block' : 'hidden md:block'}`}>
                             <SettingsSidebar activeTab={activeTab} onTabChange={handleTabChange} />
                         </aside>
-                        <section className={`flex-1 min-w-0 animate-fade-in ${!isMobileListOpen ? 'block' : 'hidden md:block'}`}>
+                        <section className={`w-full flex-1 min-w-0 animate-fade-in ${!isMobileListOpen ? 'block' : 'hidden md:block'}`}>
                             <button
-                                className="md:hidden flex items-center gap-2 bg-transparent border-none text-base-content/60 text-sm font-medium p-0 mb-6 cursor-pointer hover:text-primary"
+                                className="md:hidden flex items-center gap-1.5 bg-transparent border-none text-base-content/60 text-xs font-medium p-0 mb-3 cursor-pointer hover:text-primary"
                                 onClick={handleBackToMenu}
                             >
-                                <ArrowLeft size={16} />
+                                <ArrowLeft size={14} />
                                 Back to Settings
                             </button>
                             {renderContent()}

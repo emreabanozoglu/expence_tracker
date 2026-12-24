@@ -30,7 +30,7 @@ export default function Button({
     // Map internal sizes to DaisyUI classes
     const sizeClasses = {
         sm: 'btn-sm',
-        md: 'btn-md',
+        md: 'btn-sm h-9 md:h-auto md:btn-md',
         lg: 'btn-lg',
     };
 

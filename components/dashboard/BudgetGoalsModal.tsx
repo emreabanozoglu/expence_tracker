@@ -28,7 +28,7 @@ export default function BudgetGoalsModal({
             onClose={onClose}
             title="Budget & Goals"
         >
-            <div style={{ paddingTop: '16px' }}>
+            <div className="pt-1 md:pt-4">
                 <BudgetProgress
                     expenses={expenses}
                     expenseTarget={expenseTarget}

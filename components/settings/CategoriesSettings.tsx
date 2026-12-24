@@ -46,9 +46,9 @@ export default function CategoriesSettings() {
 
     return (
         <div className="w-full">
-            <div className="mb-6">
-                <h2 className="text-xl font-bold text-base-content mb-1">Categories</h2>
-                <p className="text-sm text-base-content/60">Manage your income and expense categories.</p>
+            <div className="mb-3 md:mb-6">
+                <h2 className="text-base md:text-xl font-bold text-base-content mb-0.5 md:mb-1">Categories</h2>
+                <p className="text-xs md:text-sm text-base-content/60 m-0">Manage your income and expense categories.</p>
             </div>
 
             <CategoryManager

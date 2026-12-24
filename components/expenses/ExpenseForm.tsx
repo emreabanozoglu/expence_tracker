@@ -211,13 +211,13 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
     };
 
     return (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="col-span-full flex flex-col gap-2 mb-4">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-2.5 md:gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-4">
+                <div className="col-span-full flex flex-col gap-1.5 md:gap-2 mb-1 md:mb-4">
                     <div className="flex p-1 bg-base-200 rounded-lg gap-1 border border-base-300">
                         <button
                             type="button"
-                            className={`flex-1 py-2 rounded-md text-sm font-medium transition-all ${formData.type === 'expense'
+                            className={`flex-1 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-all ${formData.type === 'expense'
                                 ? 'bg-base-100 text-error shadow-sm font-semibold'
                                 : 'text-base-content/60 hover:text-base-content hover:bg-base-100/50'
                                 }`}
@@ -228,7 +228,7 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                         </button>
                         <button
                             type="button"
-                            className={`flex-1 py-2 rounded-md text-sm font-medium transition-all ${formData.type === 'income'
+                            className={`flex-1 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-all ${formData.type === 'income'
                                 ? 'bg-base-100 text-success shadow-sm font-semibold'
                                 : 'text-base-content/60 hover:text-base-content hover:bg-base-100/50'
                                 }`}
@@ -279,14 +279,14 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                 )}
 
                 <div className="form-control w-full">
-                    <label htmlFor="category" className="label label-text font-semibold">
+                    <label htmlFor="category" className="label label-text text-xs md:text-sm font-semibold py-0.5 md:py-1 mb-0.5">
                         Category *
                     </label>
                     <select
                         id="category"
                         value={formData.category}
                         onChange={(e) => setFormData({ ...formData, category: e.target.value as Category })}
-                        className="select select-bordered w-full text-base transition-all focus:border-primary"
+                        className="select select-bordered h-9 md:h-11 min-h-9 text-base md:text-sm w-full transition-all focus:border-primary"
                         data-testid="expense-category"
                     >
                         {getCategories(formData.type).map((cat) => (
@@ -295,7 +295,7 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                             </option>
                         ))}
                     </select>
-                    {errors.category && <span className="text-error text-sm mt-1">{errors.category}</span>}
+                    {errors.category && <span className="text-error text-xs md:text-sm mt-0.5">{errors.category}</span>}
                 </div>
 
                 {formData.isRecurring ? (
@@ -331,13 +331,13 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                 )}
 
                 <div className="col-span-full form-control w-full">
-                    <label htmlFor="description" className="label label-text font-semibold">
+                    <label htmlFor="description" className="label label-text text-xs md:text-sm font-semibold py-0.5 md:py-1 mb-0.5">
                         Description
                     </label>
                     <textarea
                         id="description"
                         className={`
-                            textarea textarea-bordered w-full text-base h-16 transition-all focus:border-primary
+                            textarea textarea-bordered w-full text-base md:text-sm h-14 md:h-16 py-1.5 transition-all focus:border-primary
                             ${errors.description ? 'textarea-error' : ''}
                         `}
                         placeholder="Add a note about this expense..."
@@ -351,14 +351,14 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                         maxLength={200}
                         data-testid="expense-description"
                     />
-                    {errors.description && <span className="text-error text-sm mt-1">{errors.description}</span>}
-                    <span className="text-xs text-base-content/60 text-right mt-1">{formData.description.length}/200</span>
+                    {errors.description && <span className="text-error text-xs md:text-sm mt-0.5">{errors.description}</span>}
+                    <span className="text-[11px] md:text-xs text-base-content/60 text-right mt-0.5">{formData.description.length}/200</span>
                 </div>
 
                 {isSalaryCandidate && (
-                    <div className="col-span-full flex flex-col gap-2 p-4 rounded-xl bg-base-200/40 border border-base-300">
+                    <div className="col-span-full flex flex-col gap-2 p-3 md:p-4 rounded-xl bg-base-200/40 border border-base-300">
                         <div className="flex items-center gap-2">
-                            <label className="label label-text font-semibold flex items-center gap-1.5 p-0">
+                            <label className="label label-text text-xs md:text-sm font-semibold py-0.5 md:py-1 mb-0.5 flex items-center gap-1.5 p-0">
                                 Is this your salary?
                                 <Tooltip content="Marks this as the salary that defines your pay cycle. The dashboard's salary cycle filter starts on each payday.">
                                     <Info size={14} className="text-base-content/50 hover:text-primary transition-colors cursor-help" />
@@ -368,7 +368,7 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                         <div className="flex p-1 bg-base-200 rounded-lg gap-1 border border-base-300">
                             <button
                                 type="button"
-                                className={`flex-1 py-2 rounded-md text-sm font-medium transition-all ${!formData.isSalary
+                                className={`flex-1 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-all ${!formData.isSalary
                                     ? 'bg-base-100 text-base-content shadow-sm font-semibold'
                                     : 'text-base-content/60 hover:text-base-content hover:bg-base-100/50'
                                     }`}
@@ -379,7 +379,7 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                             </button>
                             <button
                                 type="button"
-                                className={`flex-1 py-2 rounded-md text-sm font-medium transition-all ${formData.isSalary
+                                className={`flex-1 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-all ${formData.isSalary
                                     ? 'bg-base-100 text-primary shadow-sm font-semibold'
                                     : 'text-base-content/60 hover:text-base-content hover:bg-base-100/50'
                                     }`}
@@ -395,9 +395,9 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                         </div>
 
                         {formData.isSalary && (
-                            <div className="flex flex-col gap-3 mt-2 animate-in fade-in slide-in-from-top-2 duration-300">
+                            <div className="flex flex-col gap-2.5 md:gap-3 mt-1.5 md:mt-2 animate-in fade-in slide-in-from-top-2 duration-300">
                                 <div className="form-control w-full">
-                                    <label htmlFor="paydayRule" className="label label-text font-semibold">
+                                    <label htmlFor="paydayRule" className="label label-text text-xs md:text-sm font-semibold py-0.5 md:py-1 mb-0.5">
                                         When do you get paid? *
                                     </label>
                                     <select
@@ -414,7 +414,7 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                                             });
                                             setErrors({ ...errors, paydayDayOfMonth: undefined });
                                         }}
-                                        className="select select-bordered w-full text-base transition-all focus:border-primary"
+                                        className="select select-bordered h-9 md:h-11 min-h-9 text-base md:text-sm w-full transition-all focus:border-primary"
                                         data-testid="payday-rule"
                                     >
                                         {(Object.keys(PAYDAY_RULE_LABELS) as PaydayRule[]).map((rule) => (
@@ -461,17 +461,17 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                 {showRecurringToggle && (
                     <div className="col-span-full">
                         <div className="flex items-center gap-2">
-                            <label className="label label-text font-semibold flex items-center gap-1.5">
+                            <label className="label label-text text-xs md:text-sm font-semibold py-0.5 md:py-1 mb-0.5 flex items-center gap-1.5">
                                 Is this transaction recurring?
                                 <Tooltip content="Automatically creates a new transaction based on the selected frequency (e.g., monthly subscription).">
                                     <Info size={14} className="text-base-content/50 hover:text-primary transition-colors cursor-help" />
                                 </Tooltip>
                             </label>
                         </div>
-                        <div className="flex p-1 bg-base-200 rounded-lg gap-1 border border-base-300 mt-2">
+                        <div className="flex p-1 bg-base-200 rounded-lg gap-1 border border-base-300 mt-1 md:mt-2">
                             <button
                                 type="button"
-                                className={`flex-1 py-2 rounded-md text-sm font-medium transition-all ${!formData.isRecurring
+                                className={`flex-1 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-all ${!formData.isRecurring
                                     ? 'bg-base-100 text-base-content shadow-sm font-semibold'
                                     : 'text-base-content/60 hover:text-base-content hover:bg-base-100/50'
                                     }`}
@@ -483,7 +483,7 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
                             </button>
                             <button
                                 type="button"
-                                className={`flex-1 py-2 rounded-md text-sm font-medium transition-all ${formData.isRecurring
+                                className={`flex-1 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-all ${formData.isRecurring
                                     ? 'bg-base-100 text-primary shadow-sm font-semibold'
                                     : 'text-base-content/60 hover:text-base-content hover:bg-base-100/50'
                                     }`}
@@ -500,7 +500,7 @@ export default function ExpenseForm({ expense, initialValues, initialRecurringSt
 
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-base-200 flex-col-reverse md:flex-row">
+            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-base-200 md:flex md:justify-end md:gap-3 md:pt-4">
                 <Button type="button" variant="ghost" onClick={onCancel} data-testid="cancel-button" className="w-full md:w-auto">
                     Cancel
                 </Button>
