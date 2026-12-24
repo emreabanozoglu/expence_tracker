@@ -11,9 +11,9 @@ export interface CardProps {
 
 export default function Card({ children, className = '', hoverable = false, onClick }: CardProps) {
     const classes = [
-        'bg-[var(--card-bg)] rounded-2xl md:rounded-3xl p-3.5 md:p-6 shadow-sm border border-base-content/5',
-        hoverable ? 'hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200' : '',
-        onClick ? 'cursor-pointer active:scale-[0.98] touch-manipulation' : '',
+        'bg-[var(--card-bg)] rounded-2xl p-3.5 md:p-5 border border-[var(--border-color)]',
+        hoverable ? 'hover:border-primary/40 transition-colors duration-150' : '',
+        onClick ? 'cursor-pointer active:scale-[0.99] touch-manipulation' : '',
         className,
     ]
         .filter(Boolean)

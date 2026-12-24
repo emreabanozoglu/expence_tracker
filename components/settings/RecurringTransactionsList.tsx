@@ -87,29 +87,29 @@ export default function RecurringTransactionsList() {
     return (
         <>
             <div className="grid grid-cols-2 gap-2.5 md:gap-4 mb-4 md:mb-6">
-                <div className="bg-base-100 border border-base-200 p-3 md:p-4 rounded-xl flex flex-col items-center justify-center shadow-sm">
-                    <span className="text-lg md:text-2xl font-bold mb-0.5 md:mb-1 block text-base-content">{totalIncome}</span>
-                    <span className="text-sm md:text-lg font-bold mb-0.5 md:mb-1 block text-success">
+                <div className="bg-[var(--card-bg)] border border-[var(--border-color)] p-3 md:p-4 rounded-2xl flex flex-col items-center justify-center">
+                    <span className="text-lg md:text-2xl font-bold mb-0.5 block text-base-content tabular-nums">{totalIncome}</span>
+                    <span className="text-sm md:text-lg font-bold mb-0.5 block text-success tabular-nums">
                         {formatCurrency(totalIncomeValue, settings.currencySymbol)}
                     </span>
-                    <span className="text-[11px] md:text-sm text-base-content/60 font-medium text-center">Recurring Incomes</span>
+                    <span className="text-[11px] md:text-xs text-base-content/60 font-medium text-center">Recurring Incomes</span>
                 </div>
-                <div className="bg-base-100 border border-base-200 p-3 md:p-4 rounded-xl flex flex-col items-center justify-center shadow-sm">
-                    <span className="text-lg md:text-2xl font-bold mb-0.5 md:mb-1 block text-base-content">{totalExpense}</span>
-                    <span className="text-sm md:text-lg font-bold mb-0.5 md:mb-1 block text-error">
+                <div className="bg-[var(--card-bg)] border border-[var(--border-color)] p-3 md:p-4 rounded-2xl flex flex-col items-center justify-center">
+                    <span className="text-lg md:text-2xl font-bold mb-0.5 block text-base-content tabular-nums">{totalExpense}</span>
+                    <span className="text-sm md:text-lg font-bold mb-0.5 block text-error tabular-nums">
                         {formatCurrency(totalExpenseValue, settings.currencySymbol)}
                     </span>
-                    <span className="text-[11px] md:text-sm text-base-content/60 font-medium text-center">Recurring Expenses</span>
+                    <span className="text-[11px] md:text-xs text-base-content/60 font-medium text-center">Recurring Expenses</span>
                 </div>
             </div>
 
-            <div className="flex flex-col gap-2 md:gap-4">
+            <div className="flex flex-col gap-2 md:gap-3">
                 {recurringTransactions.map(transaction => (
-                    <div key={transaction.id} className="bg-base-100 border border-base-200 rounded-xl p-3 md:p-4 flex justify-between items-center gap-2 transition-all hover:-translate-y-0.5 hover:shadow-md" data-testid="recurring-item">
+                    <div key={transaction.id} className="bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-3 md:p-4 flex justify-between items-center gap-2 transition-colors hover:border-primary/35" data-testid="recurring-item">
                         <div className="flex-1 min-w-0">
-                            <div className="flex justify-between items-center mb-1 md:mb-2 pr-1 md:pr-4 gap-2">
+                            <div className="flex justify-between items-center mb-1 pr-1 md:pr-4 gap-2">
                                 <span className="font-semibold text-sm md:text-base text-base-content truncate">{transaction.category}</span>
-                                <span className={`font-bold text-sm md:text-base whitespace-nowrap ${transaction.type === 'income' ? 'text-success' : 'text-error'}`}>
+                                <span className={`font-bold text-sm md:text-base whitespace-nowrap tabular-nums ${transaction.type === 'income' ? 'text-success' : 'text-error'}`}>
                                     {transaction.type === 'income' ? '+' : '-'}
                                     {formatCurrency(transaction.amount, settings.currencySymbol)}
                                 </span>

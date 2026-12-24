@@ -28,14 +28,13 @@ export default function SettingsSidebar({ activeTab, onTabChange }: SettingsSide
                     <button
                         key={tab.id}
                         className={`
-                            group flex items-center gap-2.5 md:gap-3 w-full text-left text-sm md:text-base transition-all duration-200 rounded-xl
-                            px-3.5 py-2.5 md:px-4 md:py-3 md:rounded-lg
-                            border border-base-200 md:border-transparent
-                            bg-base-100 md:bg-transparent
+                            group flex items-center gap-2.5 md:gap-3 w-full text-left text-sm transition-colors duration-150 rounded-xl
+                            px-3.5 py-2.5 md:px-3.5 md:py-2.5
+                            border md:border-transparent
                             justify-between md:justify-start
                             ${isActive
-                                ? 'border-primary md:bg-primary/10 text-primary font-semibold shadow-sm md:shadow-none'
-                                : 'text-base-content/60 hover:bg-base-200 hover:text-base-content'
+                                ? 'bg-[var(--card-bg)] md:bg-primary/10 border-primary/40 text-primary font-semibold'
+                                : 'bg-[var(--card-bg)] md:bg-transparent border-[var(--border-color)] text-base-content/70 hover:bg-base-200/70 hover:text-base-content'
                             }
                         `}
                         onClick={() => onTabChange(tab.id)}
@@ -50,16 +49,16 @@ export default function SettingsSidebar({ activeTab, onTabChange }: SettingsSide
                 );
             })}
 
-            <div className="h-px bg-base-200 my-1 md:my-2" />
+            <div className="h-px bg-[var(--border-color)] my-1 md:my-2" />
 
             <button
                 className={`
-                    group flex items-center gap-2.5 md:gap-3 w-full text-left text-sm md:text-base transition-all duration-200 rounded-xl
-                    px-3.5 py-2.5 md:px-4 md:py-3 md:rounded-lg
-                    border border-base-200 md:border-transparent
-                    bg-base-100 md:bg-transparent
+                    group flex items-center gap-2.5 md:gap-3 w-full text-left text-sm transition-colors duration-150 rounded-xl
+                    px-3.5 py-2.5 md:px-3.5 md:py-2.5
+                    border border-[var(--border-color)] md:border-transparent
+                    bg-[var(--card-bg)] md:bg-transparent
                     justify-between md:justify-start
-                    text-error/80 hover:text-error hover:bg-error/10
+                    text-error/85 hover:text-error hover:bg-error/10
                 `}
                 onClick={() => signOut()}
                 data-testid="settings-signout"

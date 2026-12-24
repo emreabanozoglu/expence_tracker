@@ -21,13 +21,13 @@ export default function GeneralSettings() {
                 {/* Profile Section */}
                 {user && (
                     <div data-testid="profile-section">
-                        <label className="block mb-2 md:mb-3 text-xs md:text-sm font-bold uppercase tracking-wide text-base-content/60">Profile</label>
-                        <div className="flex items-center gap-3 md:gap-4 p-3.5 md:p-6 bg-base-100 border border-base-200 rounded-xl">
-                            <div className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-primary flex items-center justify-center text-primary-content shadow-sm shrink-0">
-                                <User size={18} className="md:w-6 md:h-6" />
+                        <label className="block mb-2 text-xs font-semibold text-base-content/60">Profile</label>
+                        <div className="flex items-center gap-3 md:gap-4 p-3.5 md:p-5 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl">
+                            <div className="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-primary/12 text-primary flex items-center justify-center shrink-0">
+                                <User size={18} className="md:w-5 md:h-5" />
                             </div>
                             <div className="min-w-0">
-                                <h3 className="text-sm md:text-lg font-bold text-base-content m-0 truncate">
+                                <h3 className="text-sm md:text-base font-bold text-base-content m-0 truncate">
                                     {user.user_metadata?.first_name} {user.user_metadata?.last_name}
                                 </h3>
                                 <p className="text-xs md:text-sm text-base-content/60 m-0 truncate">{user.email}</p>
@@ -36,21 +36,17 @@ export default function GeneralSettings() {
                     </div>
                 )}
 
-                <div className="h-px bg-base-200 w-full my-1 md:my-2" />
-
                 {/* Appearance Section */}
                 <div data-testid="appearance-section">
-                    <label className="block mb-2 md:mb-3 text-xs md:text-sm font-bold uppercase tracking-wide text-base-content/60">Appearance</label>
-                    <div className="flex justify-between items-center gap-3 p-3.5 md:p-6 bg-base-100 border border-base-200 rounded-xl">
+                    <label className="block mb-2 text-xs font-semibold text-base-content/60">Appearance</label>
+                    <div className="flex justify-between items-center gap-3 p-3.5 md:p-5 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl">
                         <div>
                             <h3 className="text-sm md:text-base font-bold text-base-content m-0">Theme</h3>
-                            <p className="text-xs md:text-sm text-base-content/60 m-0">Toggle between light and dark mode</p>
+                            <p className="text-xs md:text-sm text-base-content/60 m-0">Switch between light and dark mode</p>
                         </div>
                         <ThemeToggle />
                     </div>
                 </div>
-
-                <div className="h-px bg-base-200 w-full my-1 md:my-2" />
 
                 {/* Currency Section */}
                 <div data-testid="currency-section">

@@ -61,22 +61,22 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' }:
     };
 
     return (
-        <div className="modal modal-open modal-middle bg-black/60 backdrop-blur-sm z-[2000]" onClick={onClose}>
+        <div className="modal modal-open modal-middle bg-black/55 backdrop-blur-xs z-[2000]" onClick={onClose}>
             <div
-                className={`modal-box relative w-[calc(100%-1.5rem)] md:w-full ${sizeClasses[size]} bg-[var(--card-bg)] p-3.5 md:p-6 max-h-[90dvh] md:max-h-[85dvh] rounded-2xl overflow-y-auto !overflow-x-visible`}
+                className={`modal-box relative w-[calc(100%-1.5rem)] md:w-full ${sizeClasses[size]} bg-[var(--card-bg)] border border-[var(--border-color)] shadow-2xl p-3.5 md:p-5 max-h-[90dvh] md:max-h-[85dvh] rounded-2xl overflow-y-auto !overflow-x-visible`}
                 onClick={(e) => e.stopPropagation()}
             >
                 <button
-                    className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2 z-10"
+                    className="btn btn-sm btn-circle btn-ghost absolute right-2.5 top-2.5 z-10 text-base-content/60 hover:text-base-content"
                     onClick={onClose}
                     aria-label="Close modal"
                 >
                     <X size={18} />
                 </button>
 
-                <h3 className="font-bold text-base md:text-xl mb-2.5 md:mb-4 pr-8">{title}</h3>
+                <h3 className="font-bold tracking-tight text-base md:text-lg mb-2.5 md:mb-4 pr-8 text-base-content">{title}</h3>
 
-                <div className="pt-1 md:pt-2">
+                <div className="pt-0.5 md:pt-1">
                     {children}
                 </div>
             </div>

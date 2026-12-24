@@ -21,10 +21,10 @@ export default function Button({
 
     // Map internal variants to DaisyUI classes
     const variantClasses = {
-        primary: 'btn-primary text-white',
-        secondary: 'btn-neutral',
-        danger: 'btn-error text-white',
-        ghost: 'btn-ghost',
+        primary: 'btn-primary text-primary-content border-primary shadow-none',
+        secondary: 'bg-base-200 hover:bg-base-300 text-base-content border border-[var(--border-color)] shadow-none font-medium',
+        danger: 'btn-error text-error-content border-error shadow-none',
+        ghost: 'btn-ghost shadow-none',
     };
 
     // Map internal sizes to DaisyUI classes

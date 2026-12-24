@@ -22,9 +22,9 @@ export default function ExportSettings() {
                 Download your transaction history for backup or external analysis.
             </p>
 
-            <div className="flex flex-col md:flex-row gap-3 md:gap-6 p-3.5 md:p-6 bg-base-100 border border-base-200 rounded-xl shadow-sm items-start">
-                <div className="w-9 h-9 md:w-12 md:h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <FileText size={18} className="md:w-6 md:h-6" />
+            <div className="flex flex-col md:flex-row gap-3 md:gap-5 p-3.5 md:p-5 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl items-start">
+                <div className="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-primary/12 text-primary flex items-center justify-center shrink-0">
+                    <FileText size={18} className="md:w-5 md:h-5" />
                 </div>
                 <div className="flex-1">
                     <h3 className="text-sm md:text-lg font-bold text-base-content mb-1 md:mb-2">CSV Export</h3>

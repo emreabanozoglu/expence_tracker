@@ -103,11 +103,14 @@ export default function CategoryManager({
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-4" data-testid="category-list">
                 {displayedCategories.map((category) => (
-                    <div key={category.id} className="flex items-center justify-between px-3 py-2 md:p-4 bg-base-100 border border-base-200 rounded-xl hover:border-primary/50 transition-all shadow-sm" data-testid="category-card">
+                    <div key={category.id} className="flex items-center justify-between px-3 py-2 md:p-3.5 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl hover:border-primary/40 transition-colors" data-testid="category-card">
                         <div className="flex items-center gap-2.5 md:gap-3 overflow-hidden flex-1 min-w-0">
                             <div
-                                className="w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center text-base md:text-xl shrink-0 text-white shadow-sm"
-                                style={{ backgroundColor: category.color }}
+                                className="w-8 h-8 md:w-9 md:h-9 rounded-xl flex items-center justify-center text-base md:text-lg shrink-0"
+                                style={{
+                                    backgroundColor: `color-mix(in srgb, ${category.color} 14%, transparent)`,
+                                    border: `1px solid color-mix(in srgb, ${category.color} 22%, transparent)`,
+                                }}
                             >
                                 {category.icon}
                             </div>
