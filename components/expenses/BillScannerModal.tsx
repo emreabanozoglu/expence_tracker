@@ -29,8 +29,6 @@ import { uploadReceiptFile } from '@/lib/utils/receiptStorage';
 import { Category, Expense, ExpenseFormData, TransactionType } from '@/lib/types';
 import { formatCurrency, formatDateDynamic, formatOriginalAmount } from '@/lib/utils/formatting';
 
-const AUTOSAVE_STORAGE_KEY = 'bibudget_scan_autosave';
-
 interface ScannedBillData {
     type: TransactionType;
     amount: number;
@@ -140,7 +138,6 @@ export default function BillScannerModal({
     const { user } = useAuth();
     const [mode, setMode] = useState<'single' | 'statement'>('single');
     const [step, setStep] = useState<'upload' | 'analyzing' | 'review' | 'summary'>('upload');
-    const [autoSave, setAutoSave] = useState(false);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [previewFileName, setPreviewFileName] = useState<string>('');
     const [scannedData, setScannedData] = useState<ScannedBillData | null>(null);
@@ -176,15 +173,6 @@ export default function BillScannerModal({
             new Set([...DEFAULT_INCOME_CATEGORIES, ...customIncome].map((c) => c.name))
         );
     }, [settings.categories]);
-
-    // Load auto-save preference from localStorage
-    useEffect(() => {
-        try {
-            setAutoSave(localStorage.getItem(AUTOSAVE_STORAGE_KEY) === 'true');
-        } catch {
-            // Ignore storage access errors
-        }
-    }, []);
 
     const revokePreview = useCallback(() => {
         if (previewUrlRef.current) {
@@ -232,15 +220,6 @@ export default function BillScannerModal({
             }
         };
     }, []);
-
-    const handleToggleAutoSave = (checked: boolean) => {
-        setAutoSave(checked);
-        try {
-            localStorage.setItem(AUTOSAVE_STORAGE_KEY, String(checked));
-        } catch {
-            // Ignore storage errors
-        }
-    };
 
     const uploadPreparedReceipt = useCallback(async (): Promise<string | null> => {
         if (!user || !preparedFileRef.current) return null;
@@ -296,7 +275,7 @@ export default function BillScannerModal({
 
                 const extracted = json.data as ScannedBillData;
 
-                if (autoSave && !extracted.conversionFailed) {
+                if (!extracted.conversionFailed) {
                     const receiptPath = await uploadPreparedReceipt();
                     const expensePayload: ExpenseFormData = {
                         type: extracted.type,
@@ -339,7 +318,6 @@ export default function BillScannerModal({
             incomeCategories,
             settings.currency,
             settings.currencySymbol,
-            autoSave,
             uploadPreparedReceipt,
             onSubmit,
             handleClose,
@@ -826,7 +804,7 @@ export default function BillScannerModal({
                             <p className="text-xs md:text-sm text-base-content/60 mt-1 mb-0">
                                 {mode === 'statement'
                                     ? 'Up to 6 pages (PDF, PNG, JPEG, WebP) — extracts all purchases & skips payments'
-                                    : 'Supports PNG, JPEG, WebP, HEIC, or PDF'}
+                                    : 'Supports PNG, JPEG, WebP, HEIC, or PDF — automatically added after scanning'}
                             </p>
                         </div>
                         <div className="hidden sm:inline-flex items-center gap-1.5 text-xs text-base-content/60 bg-base-100 border border-base-300 px-3 py-1.5 rounded-full mt-1">
@@ -856,37 +834,16 @@ export default function BillScannerModal({
                     />
 
                     {mode === 'single' && (
-                        <>
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                onClick={() => cameraInputRef.current?.click()}
-                                className="w-full"
-                                data-testid="bill-camera-button"
-                            >
-                                <Camera size={18} />
-                                Take Photo
-                            </Button>
-
-                            <div className="flex items-center justify-between gap-3 md:gap-4 p-3 md:p-4 rounded-xl bg-base-200/40 border border-base-200">
-                                <div>
-                                    <p className="text-xs md:text-sm font-semibold text-base-content m-0">
-                                        Auto-save without review
-                                    </p>
-                                    <p className="text-[11px] md:text-xs text-base-content/60 mt-0.5 mb-0">
-                                        Saves directly after scanning (pauses for review only if currency conversion fails).
-                                    </p>
-                                </div>
-                                <input
-                                    type="checkbox"
-                                    className="toggle toggle-primary toggle-sm shrink-0"
-                                    checked={autoSave}
-                                    onChange={(e) => handleToggleAutoSave(e.target.checked)}
-                                    aria-label="Auto-save without review"
-                                    data-testid="bill-autosave-toggle"
-                                />
-                            </div>
-                        </>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() => cameraInputRef.current?.click()}
+                            className="w-full"
+                            data-testid="bill-camera-button"
+                        >
+                            <Camera size={18} />
+                            Take Photo
+                        </Button>
                     )}
                 </div>
             )}
@@ -920,7 +877,7 @@ export default function BillScannerModal({
                         <p className="text-xs md:text-sm text-base-content/60 m-0">
                             {mode === 'statement'
                                 ? 'Extracting purchases, skipping payments & converting currencies'
-                                : 'Extracting amount, date, merchant, and category'}
+                                : 'Extracting details and saving automatically'}
                         </p>
                     </div>
                 </div>

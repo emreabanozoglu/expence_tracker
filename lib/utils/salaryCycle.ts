@@ -2,7 +2,7 @@
 //
 // Payday is defined by a PaydayConfig stored on the user's salary recurring
 // transaction; DEFAULT_PAYDAY_CONFIG applies when none is set.
-// A salary cycle spans [payday of month M, payday of month M+1).
+// A salary cycle spans [payday(M) - 1 day, payday(M+1) - 1 day).
 
 import { Expense, PaydayConfig, PaydayRule } from '../types';
 import {
@@ -139,18 +139,28 @@ export function toDateKey(date: Date): string {
     return format(startOfDay(date), 'yyyy-MM-dd');
 }
 
+/** Start date of the cycle keyed by the given month (one day before payday). */
+export function getCycleStart(
+    year: number,
+    month: number,
+    config: PaydayConfig = DEFAULT_PAYDAY_CONFIG
+): Date {
+    return subDays(getPayday(year, month, config), 1);
+}
+
 /** Cycle keyed by the month its payday falls in. */
 export function getCycleByKeyMonth(
     year: number,
     month: number,
     config: PaydayConfig = DEFAULT_PAYDAY_CONFIG
 ): SalaryCycleOption {
-    const start = getPayday(year, month, config);
-    const nextPayday = getPayday(year, month + 1, config);
-    const end = subDays(nextPayday, 1);
+    const payday = getPayday(year, month, config);
+    const start = subDays(payday, 1);
+    const nextStart = getCycleStart(year, month + 1, config);
+    const end = subDays(nextStart, 1);
 
     return {
-        value: `${SALARY_CYCLE_PREFIX}${format(start, 'yyyy-MM')}`,
+        value: `${SALARY_CYCLE_PREFIX}${format(payday, 'yyyy-MM')}`,
         label: `${format(start, 'd MMM')} - ${format(end, 'd MMM yyyy')}`,
         start,
         end,
@@ -163,9 +173,14 @@ export function getCycleForDate(
     config: PaydayConfig = DEFAULT_PAYDAY_CONFIG
 ): SalaryCycleOption {
     const day = startOfDay(date);
-    const currentMonthPayday = getPayday(day.getFullYear(), day.getMonth(), config);
+    const nextMonthCycleStart = getCycleStart(day.getFullYear(), day.getMonth() + 1, config);
+    if (day >= nextMonthCycleStart) {
+        return getCycleByKeyMonth(day.getFullYear(), day.getMonth() + 1, config);
+    }
 
-    return day >= currentMonthPayday
+    const currentMonthCycleStart = getCycleStart(day.getFullYear(), day.getMonth(), config);
+
+    return day >= currentMonthCycleStart
         ? getCycleByKeyMonth(day.getFullYear(), day.getMonth(), config)
         : getCycleByKeyMonth(day.getFullYear(), day.getMonth() - 1, config);
 }
